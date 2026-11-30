@@ -6,8 +6,8 @@ pytest-homeassistant-custom-component==0.13.375
 # component during test collection, before HA can install its requirements.
 # Keep these aligned with the HA version selected by the test fixture.
 gazetteer-matcher==1.2.0
-hassil==3.12.1
-home-assistant-intents==2026.10.27
+hassil==3.13.0
+home-assistant-intents==2026.11.25
 
 # The Integration is checked with mypy --strict against the fixture's Home
 # Assistant release, matching the Platinum strict-typing rule.
