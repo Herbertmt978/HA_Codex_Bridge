@@ -26,18 +26,18 @@ RUN set -eux; \
     # Chromium package. ARM64 browser isolation is not yet qualified, so its
     # development image omits Chromium and cannot advertise browser tools.
     if [ "${BUILD_ARCH}" = "amd64" ]; then \
-    wget -q -O /tmp/chromium-156.0.8078.79-r0.apk \
-      https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-156.0.8078.79-r0.apk; \
-    echo "488b94cfc04e05b59ad6e9ca2799316f413da71964d462e6a5c4d3181af25daa  /tmp/chromium-156.0.8078.79-r0.apk" | sha256sum -c -; \
-    wget -q -O /tmp/chromium-common-156.0.8078.79-r0.apk \
-      https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-common-156.0.8078.79-r0.apk; \
-    echo "6813a751c9c4a61d81b6ac4a034414f657ee2549955670d31b04acac6869da72  /tmp/chromium-common-156.0.8078.79-r0.apk" | sha256sum -c -; \
-    wget -q -O /tmp/chromium-angle-156.0.8078.79-r0.apk \
-      https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-angle-156.0.8078.79-r0.apk; \
-    echo "d941ed04dc7a26f9e089d2a105a2e9dfc8056416562e647ab66a6f20f84e7c4a  /tmp/chromium-angle-156.0.8078.79-r0.apk" | sha256sum -c -; \
-    apk add --no-cache /tmp/chromium-156.0.8078.79-r0.apk /tmp/chromium-common-156.0.8078.79-r0.apk /tmp/chromium-angle-156.0.8078.79-r0.apk; \
-    rm /tmp/chromium-156.0.8078.79-r0.apk /tmp/chromium-common-156.0.8078.79-r0.apk /tmp/chromium-angle-156.0.8078.79-r0.apk; \
-    test "$(/usr/bin/chromium-browser --product-version)" = "156.0.8078.79"; \
+    wget -q -O /tmp/chromium-158.0.8127.36-r0.apk \
+      https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-158.0.8127.36-r0.apk; \
+    echo "48513d7cc542b7c5e2048ded5906e991f1d6765b9c2230d6be3af484cdde5577  /tmp/chromium-158.0.8127.36-r0.apk" | sha256sum -c -; \
+    wget -q -O /tmp/chromium-common-158.0.8127.36-r0.apk \
+      https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-common-158.0.8127.36-r0.apk; \
+    echo "181180283e77db22cac7ba0fbb7d81fbc3e5b0e52dbcfb2ef061a1931452208e  /tmp/chromium-common-158.0.8127.36-r0.apk" | sha256sum -c -; \
+    wget -q -O /tmp/chromium-angle-158.0.8127.36-r0.apk \
+      https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-angle-158.0.8127.36-r0.apk; \
+    echo "9cdf9ff0177d473409df7edef922b0ed11a5c6c69c3cdeb4c50cd4e28a032b84  /tmp/chromium-angle-158.0.8127.36-r0.apk" | sha256sum -c -; \
+    apk add --no-cache /tmp/chromium-158.0.8127.36-r0.apk /tmp/chromium-common-158.0.8127.36-r0.apk /tmp/chromium-angle-158.0.8127.36-r0.apk; \
+    rm /tmp/chromium-158.0.8127.36-r0.apk /tmp/chromium-common-158.0.8127.36-r0.apk /tmp/chromium-angle-158.0.8127.36-r0.apk; \
+    test "$(/usr/bin/chromium-browser --product-version)" = "158.0.8127.36"; \
     fi; \
     addgroup -S codexbridge; \
     adduser -S -D -H -h /data -s /sbin/nologin -G codexbridge codexbridge; \
