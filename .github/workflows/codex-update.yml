@@ -46,7 +46,7 @@ jobs:
           python-version: "3.14"
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           prune-cache: true
           version: "0.11.2"
@@ -55,7 +55,7 @@ jobs:
         run: uv pip install --system jsonschema==4.26.0
 
       - name: Install pinned Cosign verifier
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Verify the latest stable Codex release into the lock
         # The job's read-only token lifts the anonymous GitHub API rate limit,
@@ -223,7 +223,7 @@ jobs:
       - name: Mint repository-scoped updater token
         id: updater-token
         if: steps.updater-credentials.outputs.available == 'true'
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         env:
           UPDATER_APP_PRIVATE_KEY: ${{ secrets.CODEX_UPDATER_APP_PRIVATE_KEY }}
         with:
