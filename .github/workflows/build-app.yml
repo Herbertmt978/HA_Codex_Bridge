@@ -105,7 +105,7 @@ jobs:
           python-version: "3.14"
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           prune-cache: true
           version: "0.11.2"
@@ -212,7 +212,7 @@ jobs:
           python-version: "3.14"
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           prune-cache: true
           version: "0.11.2"
@@ -294,7 +294,7 @@ jobs:
       packages: write # Publish the manifest and OCI attestations to GHCR.
     steps:
       - name: Install pinned Cosign verifier
-        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Publish and keylessly sign the generic amd64 manifest
         uses: home-assistant/builder/actions/publish-multi-arch-manifest@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
@@ -321,7 +321,7 @@ jobs:
           echo "image-ref=${GENERIC_IMAGE}@${digest}" >> "$GITHUB_OUTPUT"
 
       - name: Generate SPDX JSON SBOM from the immutable digest
-        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           artifact-name: codex-bridge-app-${{ needs.publish.outputs.version }}-sbom
           format: spdx-json
