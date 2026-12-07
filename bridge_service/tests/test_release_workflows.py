@@ -858,7 +858,7 @@ def test_dependabot_and_codeowners_cover_ci_policy() -> None:
 def test_dependabot_automerge_stays_narrow_and_never_executes_pr_code() -> None:
     document, source = _workflow("dependabot-automerge")
     assert document["on"] == {
-        "pull_request_target": {
+        "pull_request": {
             "types": [
                 "opened",
                 "reopened",
