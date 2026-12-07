@@ -3,7 +3,7 @@ name: Dependabot auto-merge
 on:
   # The job is restricted to same-repository Dependabot branches. It checks
   # out only the event's trusted base SHA, never the pull-request head.
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
 
 permissions: {}
