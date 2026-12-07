@@ -55,6 +55,10 @@ updates:
           - "minor"
           - "patch"
     ignore:
+      # The pinned Home Assistant test fixture requires httpx==0.28.1.
+      - dependency-name: "httpx"
+        versions:
+          - ">=0.29.0"
       # Pydantic is pinned transitively by the Home Assistant test fixture and
       # must move with the repository's Home Assistant compatibility version.
       - dependency-name: "pydantic"
@@ -73,6 +77,10 @@ updates:
       - dependency-name: "python-dateutil"
         versions:
           - ">=3"
+      # The pinned Home Assistant test fixture requires PyYAML==6.0.3.
+      - dependency-name: "pyyaml"
+        versions:
+          - ">=6.0.4"
 
   - package-ecosystem: docker
     directory: "/codex_bridge_app"

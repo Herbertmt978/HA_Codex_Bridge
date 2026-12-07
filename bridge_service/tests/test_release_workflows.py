@@ -812,11 +812,16 @@ def test_dependabot_and_codeowners_cover_ci_policy() -> None:
         }
     }, "Bridge pip patch/minor updates should be grouped for manual review"
     assert bridge_pip.get("ignore") == [
+        {"dependency-name": "httpx", "versions": [">=0.29.0"]},
         {"dependency-name": "pydantic", "versions": [">=2.13.5"]},
         expected_pytest_ignore,
         {"dependency-name": "pytest-asyncio", "versions": [">=1.4.1"]},
         {"dependency-name": "python-dateutil", "versions": [">=3"]},
-    ], "Pydantic, pytest plugins and dateutil must move with the pinned Home Assistant test fixture"
+        {"dependency-name": "pyyaml", "versions": [">=6.0.4"]},
+    ], (
+        "httpx, Pydantic, pytest plugins, dateutil and PyYAML must move with the "
+        "pinned Home Assistant test fixture"
+    )
 
     docker_updates = [
         item
