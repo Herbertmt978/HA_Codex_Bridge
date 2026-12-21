@@ -9,6 +9,11 @@ gazetteer-matcher==1.2.0
 hassil==3.13.1
 home-assistant-intents==2026.12.1
 
+# Home Assistant pins this in its package constraints, which pip does not read.
+# habluetooth 10 no longer imports recover_adapter, which the fixture patches
+# in every test. Move this with the fixture's Home Assistant version.
+habluetooth==7.1.2
+
 # The Integration is checked with mypy --strict against the fixture's Home
 # Assistant release, matching the Platinum strict-typing rule.
 mypy==2.4.1
