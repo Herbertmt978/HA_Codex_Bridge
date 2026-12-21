@@ -9,7 +9,7 @@ import math
 from collections import deque
 from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 from .bridge_api import (
     BridgeApiAuthError,
@@ -295,8 +295,7 @@ class EventSubscription:
             self.closed = True
             raise asyncio.CancelledError
         assert isinstance(item, tuple)
-        envelope: dict[str, Any]
-        envelope, size = item
+        envelope, size = cast(tuple[dict[str, Any], int], item)
         self._queued_bytes = max(0, self._queued_bytes - size)
         if self._close_after_delivery:
             self._close_after_delivery = False
