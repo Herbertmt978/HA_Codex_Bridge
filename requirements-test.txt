@@ -16,7 +16,7 @@ habluetooth==7.1.2
 
 # The Integration is checked with mypy --strict against the fixture's Home
 # Assistant release, matching the Platinum strict-typing rule.
-mypy==2.4.1
+mypy==2.5.0
 
 # Install the Bridge package and its test dependencies in the same environment.
 # Its suite has a separate pytest lifecycle because the Home Assistant plugin's
