@@ -163,7 +163,10 @@ jobs:
         env:
           VERSION: ${{ steps.config_version.outputs.version }}
         run: |
-          sudo apparmor_parser --replace codex_bridge_app/apparmor.txt
+          # Ubuntu's kernel adds network rules that this AppArmor 3 profile
+          # doesn't know, and without the pin they block the App's DNS.
+          sudo apparmor_parser --replace \
+            --policy-features=/etc/apparmor.d/abi/3.0 codex_bridge_app/apparmor.txt
           python scripts/check_app_chats.py --image "${PER_ARCH_IMAGE}:${VERSION}"
 
   verification:

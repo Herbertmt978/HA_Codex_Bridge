@@ -17,7 +17,8 @@ acceptance. It needs an amd64 Linux host with Docker, AppArmor and internet
 access. It never downloads the image, so that it can't check a published App in
 place of the one just built. Load the profile first:
 
-    sudo apparmor_parser --replace codex_bridge_app/apparmor.txt
+    sudo apparmor_parser --replace \\
+      --policy-features=/etc/apparmor.d/abi/3.0 codex_bridge_app/apparmor.txt
     python scripts/check_app_chats.py --image IMAGE[:TAG]
 """
 

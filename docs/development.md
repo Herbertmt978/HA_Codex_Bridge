@@ -231,11 +231,15 @@ rebuilds the App. To run it yourself, use an amd64 Linux host with Docker,
 AppArmor and internet access, and an image that is already in Docker:
 
 ```sh
-sudo apparmor_parser --replace codex_bridge_app/apparmor.txt
+sudo apparmor_parser --replace \
+  --policy-features=/etc/apparmor.d/abi/3.0 codex_bridge_app/apparmor.txt
 python scripts/check_app_chats.py --image codex-bridge:dev
 ```
 
-It takes between one and two minutes. It doesn't cover sign-in, real model
+The pinned feature set matters on Ubuntu: its kernel adds network rules that this
+AppArmor 3 profile doesn't know, and without the pin they block the App's DNS.
+
+The check takes between one and two minutes. It doesn't cover sign-in, real model
 behaviour, chats saved by an earlier Codex version, MCP, scheduled tasks, Full
 HAOS access or the ARM64 image. It doesn't replace native acceptance on Home
 Assistant OS.

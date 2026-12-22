@@ -264,7 +264,8 @@ def test_app_verification_holds_real_codex_chats_in_the_image_it_built() -> None
     assert steps.index(chats) > steps.index(builder)
     assert chats["if"] == "matrix.arch == 'amd64'"
     assert "continue-on-error" not in chats and "continue-on-error" not in verify
-    assert "apparmor_parser --replace codex_bridge_app/apparmor.txt" in chats["run"]
+    assert "apparmor_parser --replace" in chats["run"]
+    assert "abi/3.0 codex_bridge_app/apparmor.txt" in chats["run"]
     assert '--image "${PER_ARCH_IMAGE}:${VERSION}"' in chats["run"]
     assert document["env"]["PER_ARCH_IMAGE"] == "ghcr.io/herbertmt978/amd64-ha-codex-bridge-app"
     script = (ROOT / "scripts" / "check_app_chats.py").read_text(encoding="utf-8")
