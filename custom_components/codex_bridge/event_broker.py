@@ -32,6 +32,9 @@ MAX_MESSAGE_TEXT_BYTES = 1024 * 1024
 _MESSAGE_TEXT_EVENTS = frozenset(
     {"message.created", "message.completed", "message.delta", "message.updated"}
 )
+JOURNAL_RESTARTED = "journal_restarted"
+# No chat has this ID. Filtering on it returns no events, only the newest cursor.
+_NO_THREAD_ID = "journal-head"
 _CLOSE = object()
 _LOGGER = logging.getLogger(__name__)
 
@@ -373,7 +376,11 @@ class EventBroker:
         self._client = client
         self._store = store
         self._cursor = initial_cursor if initial_cursor is not None else 0
-        self._persisted_cursor = self._cursor if initial_cursor is not None else None
+        # The event at the cursor identifies the journal the cursor belongs to.
+        self._cursor_event_id: str | None = None
+        self._persisted_position: tuple[int, str | None] | None = (
+            (self._cursor, None) if initial_cursor is not None else None
+        )
         self._load_cursor = initial_cursor is None
         self._queue_size = max(1, min(queue_size, MAX_BATCH_EVENTS))
         self._history_size = max(1, min(history_size, 1024))
@@ -389,6 +396,9 @@ class EventBroker:
         self._listeners: set[Callable[[EventRecord | None], None]] = set()
         self._async_listeners: set[
             Callable[[EventRecord], Coroutine[Any, Any, None]]
+        ] = set()
+        self._restart_listeners: set[
+            Callable[[int], Coroutine[Any, Any, None]]
         ] = set()
         self._task: asyncio.Task[None] | None = None
         self._starting = False
@@ -423,6 +433,17 @@ class EventBroker:
         self._async_listeners.add(listener)
         return lambda: self._async_listeners.discard(listener)
 
+    def add_restart_listener(
+        self, listener: Callable[[int], Coroutine[Any, Any, None]]
+    ) -> Callable[[], None]:
+        """Pass on the newest cursor when the App's journal restarts.
+
+        Listeners finish before the stream moves, so a failed one is retried.
+        """
+
+        self._restart_listeners.add(listener)
+        return lambda: self._restart_listeners.discard(listener)
+
     def _notify_listeners(self, event: EventRecord | None) -> None:
         for listener in tuple(self._listeners):
             try:
@@ -445,8 +466,12 @@ class EventBroker:
                     saved = await self._store.async_load()
                     cursor = saved.get("cursor") if isinstance(saved, Mapping) else None
                     if type(cursor) is int and 0 <= cursor <= BRIDGE_EVENT_CURSOR_MAX:
+                        event_id = cast(Mapping[str, object], saved).get("event_id")
                         self._cursor = cursor
-                        self._persisted_cursor = cursor
+                        self._cursor_event_id = (
+                            event_id if isinstance(event_id, str) else None
+                        )
+                        self._persisted_position = (cursor, self._cursor_event_id)
                 except Exception:  # Store errors must not prevent a Bridge reconnect.
                     pass
             if self._closed or self._task is not None:
@@ -600,14 +625,24 @@ class EventBroker:
     def _remove_subscription(self, subscription: EventSubscription) -> None:
         self._subscribers.discard(subscription)
 
+    def _move_cursor(self, cursor: int, event: EventRecord | None = None) -> None:
+        self._cursor = cursor
+        self._cursor_event_id = (
+            event.event_id if event is not None and event.cursor == cursor else None
+        )
+
     async def _persist_cursor(self, *, force: bool = False) -> None:
+        position = (self._cursor, self._cursor_event_id)
         if (
             self._store is not None
-            and (force or self._persisted_cursor != self._cursor)
+            and (force or self._persisted_position != position)
         ):
+            data: dict[str, object] = {"cursor": self._cursor}
+            if self._cursor_event_id is not None:
+                data["event_id"] = self._cursor_event_id
             try:
-                await self._store.async_save({"cursor": self._cursor})
-                self._persisted_cursor = self._cursor
+                await self._store.async_save(data)
+                self._persisted_position = position
             except Exception:
                 pass
 
@@ -656,8 +691,9 @@ class EventBroker:
                 and batch.next_cursor > self._cursor
             )
         ):
-            self._cursor = max(
-                self._cursor, batch.minimum_cursor, batch.next_cursor
+            self._move_cursor(
+                max(self._cursor, batch.minimum_cursor, batch.next_cursor),
+                batch.events[-1] if batch.events else None,
             )
             self._clear_history()
             await self._persist_cursor()
@@ -667,7 +703,9 @@ class EventBroker:
             return batch.has_more
         for event in fresh_events:
             if event.cursor > self._cursor + 1:
-                self._cursor = max(self._cursor, batch.next_cursor)
+                self._move_cursor(
+                    max(self._cursor, batch.next_cursor), batch.events[-1]
+                )
                 self._clear_history()
                 await self._persist_cursor()
                 self._publish_snapshot(
@@ -679,10 +717,11 @@ class EventBroker:
                     await listener(event)
                 except Exception:
                     raise _ListenerRetryError() from None
-            self._cursor = event.cursor
+            self._move_cursor(event.cursor, event)
             self._append_history(event)
             self._publish_event(event)
-        self._cursor = max(self._cursor, batch.next_cursor)
+        if batch.next_cursor > self._cursor:
+            self._move_cursor(batch.next_cursor)
         await self._persist_cursor()
         if batch.heartbeat:
             self._publish_envelope({"type": "heartbeat", "cursor": self._cursor})
@@ -695,16 +734,82 @@ class EventBroker:
             or problem.snapshot_cursor is None
         ):
             raise BridgeApiGoneError(problem=problem)
-        self._cursor = max(
-            self._cursor,
-            problem.snapshot_cursor,
-            problem.minimum_cursor or 0,
+        self._move_cursor(
+            max(
+                self._cursor,
+                problem.snapshot_cursor,
+                problem.minimum_cursor or 0,
+            )
         )
         self._clear_history()
         await self._persist_cursor()
         self._publish_snapshot(
             self._snapshot_envelope(reason="journal_compacted", problem=problem)
         )
+
+    async def _check_journal(self) -> None:
+        """Resume from the newest event if the App's journal has restarted.
+
+        Restoring an older App backup rewinds its event numbering. The App then
+        answers a wait after the saved cursor with empty heartbeats, not an
+        error, until the numbering catches up.
+        """
+
+        if self._cursor == 0:
+            return
+        try:
+            batch = EventBatch.from_payload(
+                await self._client.async_replay_events(after=self._cursor - 1, limit=1)
+            )
+        except (BridgeApiGoneError, EndpointError):
+            # The journal reached this position, but its event was since removed
+            # or cannot be read. The next read reports any other problem.
+            return
+        # The newest cursor alone cannot show this: deleting the latest chat
+        # lowers it, and a restarted journal may already have passed ours.
+        held = batch.events[0] if batch.events else None
+        if (
+            held is not None
+            and held.cursor == self._cursor
+            and self._cursor_event_id in (None, held.event_id)
+        ):
+            self._cursor_event_id = held.event_id
+            return
+        await self._follow_restarted_journal()
+
+    async def _follow_restarted_journal(self) -> None:
+        """Skip to the newest event, so restored history is not announced again."""
+
+        batch = EventBatch.from_payload(
+            await self._client.async_replay_events(
+                after=0, scopes={"thread"}, thread_ids={_NO_THREAD_ID}, limit=1
+            )
+        )
+        for listener in tuple(self._restart_listeners):
+            try:
+                await listener(batch.next_cursor)
+            except Exception:
+                raise _ListenerRetryError() from None
+        _LOGGER.warning(
+            "The Codex Bridge App's event history restarted, for example after an "
+            "App backup was restored; live updates now continue from event %d "
+            "instead of %d",
+            batch.next_cursor,
+            self._cursor,
+        )
+        self._move_cursor(batch.next_cursor)
+        self._clear_history()
+        await self._persist_cursor()
+        self._publish_snapshot(self._snapshot_envelope(reason=JOURNAL_RESTARTED))
+
+    def _resync_unreachable(self, ahead: tuple[EventSubscription, ...]) -> None:
+        """Resync pages that reconnect with a cursor from before a restart."""
+
+        for subscription in ahead:
+            if subscription._after > self._cursor:
+                subscription._replace_then_close(
+                    self._snapshot_envelope(subscription, reason=JOURNAL_RESTARTED)
+                )
 
     def _set_status(
         self,
@@ -760,14 +865,27 @@ class EventBroker:
         retry = 0
         failures = 0
         replay = True
+        check_journal = True
         while not self._closed:
             phase = "replay" if replay else "wait"
             try:
+                if check_journal:
+                    check_journal = False
+                    await self._check_journal()
+                # A page can read slightly ahead of this stream, but any position
+                # it read from this journal is reached by the next full read.
+                ahead = tuple(
+                    subscription
+                    for subscription in self._subscribers
+                    if subscription._after > self._cursor
+                )
                 if replay:
                     payload = await self._client.async_replay_events(after=self._cursor)
                 else:
                     payload = await self._client.async_wait_events(after=self._cursor)
                 replay = await self._consume(payload)
+                if not replay:
+                    self._resync_unreachable(ahead)
                 if failures:
                     _LOGGER.info("Codex Bridge live updates recovered")
                 self._set_status(
@@ -784,6 +902,7 @@ class EventBroker:
                 try:
                     await self._recover_snapshot(error.problem)
                 except BridgeApiError:
+                    check_journal = True
                     failures += 1
                     await self._retry_after_failure("protocol_error", failures=failures)
                 replay = True
@@ -799,20 +918,20 @@ class EventBroker:
                 return
             except BridgeApiConnectionError:
                 retry += 1
-                replay = True
+                replay = check_journal = True
                 self._set_status(
                     "reconnecting", phase=phase, retry_count=retry, notify=True
                 )
                 await asyncio.sleep(self._reconnect_delay(retry))
             except _ListenerRetryError:
                 retry += 1
-                replay = True
+                replay = check_journal = True
                 self._set_status(
                     "reconnecting", phase=phase, retry_count=retry, notify=True
                 )
                 await asyncio.sleep(self._reconnect_delay(retry))
             except BridgeApiError as error:
-                replay = True
+                replay = check_journal = True
                 if not error.retryable:
                     failures += 1
                     await self._retry_after_failure("upstream_error", failures=failures)
@@ -824,9 +943,9 @@ class EventBroker:
                 await asyncio.sleep(self._reconnect_delay(retry))
             except EndpointError:
                 failures += 1
-                replay = True
+                replay = check_journal = True
                 await self._retry_after_failure("protocol_error", failures=failures)
             except Exception:
                 failures += 1
-                replay = True
+                replay = check_journal = True
                 await self._retry_after_failure("failed", failures=failures)

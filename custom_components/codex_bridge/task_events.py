@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
+from datetime import datetime
 
 from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
 
 from .const import BRIDGE_EVENT_CURSOR_MAX, DOMAIN
 from .event_broker import CursorStore, EventBroker, EventRecord
@@ -45,20 +47,55 @@ class TaskEventForwarder:
         self._hass = hass
         self._store = store
         self._cursor = 0
+        self._journal_restarted: datetime | None = None
         self._remove = broker.add_async_listener(self._handle)
+        self._remove_restart = broker.add_restart_listener(self._follow_restart)
 
     async def async_start(self) -> None:
         saved = await self._store.async_load()
-        cursor = saved.get("cursor") if isinstance(saved, Mapping) else None
+        if not isinstance(saved, Mapping):
+            return
+        cursor = saved.get("cursor")
         if type(cursor) is int and 0 <= cursor <= BRIDGE_EVENT_CURSOR_MAX:
             self._cursor = cursor
+        restarted = saved.get("journal_restarted")
+        if isinstance(restarted, str):
+            self._journal_restarted = dt_util.parse_datetime(restarted)
 
     async def async_close(self) -> None:
         self._remove()
+        self._remove_restart()
+
+    async def _follow_restart(self, cursor: int) -> None:
+        """Move the receipt with the stream, or it would discard new results."""
+
+        await self._save(cursor, dt_util.utcnow())
+
+    async def _save(self, cursor: int, journal_restarted: datetime | None) -> None:
+        data: dict[str, object] = {"cursor": cursor}
+        if journal_restarted is not None:
+            data["journal_restarted"] = journal_restarted.isoformat()
+        await self._store.async_save(data)
+        self._cursor = cursor
+        self._journal_restarted = journal_restarted
+
+    def _predates_restart(self, event: EventRecord) -> bool:
+        """Recognise history that a second restore brings back above the receipt."""
+
+        if self._journal_restarted is None:
+            return False
+        written = dt_util.parse_datetime(event.timestamp)
+        return (
+            written is not None and dt_util.as_utc(written) <= self._journal_restarted
+        )
 
     async def _handle(self, event: EventRecord) -> None:
         event_name = _EVENT_NAMES.get(event.event_type)
-        if event_name is None or event.cursor <= self._cursor:
+        if (
+            event_name is None
+            or event.cursor <= self._cursor
+            or self._predates_restart(event)
+        ):
             return
         payload = event.payload
         task_id = payload.get("task_id")
@@ -91,6 +128,5 @@ class TaskEventForwarder:
 
         # Save before firing: a replay after restart cannot trigger duplicate
         # automations. If saving fails, the broker retries this exact event.
-        await self._store.async_save({"cursor": event.cursor})
-        self._cursor = event.cursor
+        await self._save(event.cursor, self._journal_restarted)
         self._hass.bus.async_fire(event_name, data)

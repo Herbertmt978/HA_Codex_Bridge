@@ -53,6 +53,17 @@ export function parseEvents(value, options) {
   return normalizeEvents(value.map((item) => parseEvent(item, options)).filter(Boolean));
 }
 
+/** Return the cursor to continue from after a snapshot request, or null for any other event. */
+export function snapshotCursor(value, current) {
+  const isEnvelope = value?.type === "snapshot_required";
+  if (!isEnvelope && value?.event_type !== "bridge.snapshot_required") return null;
+  const cursor = isEnvelope ? value.cursor : value.sequence;
+  const reason = isEnvelope ? value.reason : value.payload?.reason;
+  if (!Number.isSafeInteger(cursor) || cursor < 0) return current;
+  // A restarted App journal counts from lower cursors, so ours no longer applies.
+  return reason === "journal_restarted" ? cursor : Math.max(current, cursor);
+}
+
 /** Sort by the trusted cursor and remove duplicate sequence/event IDs. */
 export const MAX_RETAINED_EVENTS = 25_000;
 export const MAX_STREAMING_MESSAGE_CHARS = 1024 * 1024;

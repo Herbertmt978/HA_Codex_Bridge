@@ -27352,6 +27352,14 @@ function parseEvents(value, options) {
   if (!Array.isArray(value)) return [];
   return normalizeEvents(value.map((item) => parseEvent(item, options)).filter(Boolean));
 }
+function snapshotCursor(value, current) {
+  const isEnvelope = value?.type === "snapshot_required";
+  if (!isEnvelope && value?.event_type !== "bridge.snapshot_required") return null;
+  const cursor = isEnvelope ? value.cursor : value.sequence;
+  const reason = isEnvelope ? value.reason : value.payload?.reason;
+  if (!Number.isSafeInteger(cursor) || cursor < 0) return current;
+  return reason === "journal_restarted" ? cursor : Math.max(current, cursor);
+}
 var MAX_RETAINED_EVENTS = 25e3;
 var MAX_STREAMING_MESSAGE_CHARS = 1024 * 1024;
 function normalizeEvents(events, { maxEvents = MAX_RETAINED_EVENTS } = {}) {
@@ -70875,12 +70883,11 @@ var CodexBridgePanel = class extends HTMLElement {
       this._scheduleSystemRefresh();
       return;
     }
-    if (envelope.type === "snapshot_required") {
-      const cursor = envelope.cursor;
-      if (Number.isSafeInteger(cursor) && cursor >= 0) {
-        this._systemEventCursor = Math.max(this._systemEventCursor, cursor);
-      }
+    const snapshot = snapshotCursor(envelope, this._systemEventCursor);
+    if (snapshot !== null) {
+      this._systemEventCursor = snapshot;
       this._scheduleSystemRefresh();
+      this._retireSystemEventSubscription();
       return;
     }
     if (envelope.type === "stream_status") {
@@ -71003,9 +71010,9 @@ var CodexBridgePanel = class extends HTMLElement {
       }
       return;
     }
-    if (event?.type === "snapshot_required") {
+    const cursor = snapshotCursor(event, this._eventStream.cursor);
+    if (cursor !== null) {
       const errorRevision = this._errorRevision;
-      const cursor = Number.isSafeInteger(event.cursor) && event.cursor >= 0 ? Math.max(this._eventStream.cursor, event.cursor) : this._eventStream.cursor;
       this._eventStream = { ...this._eventStream, cursor, needsSnapshot: true };
       this._sequence = cursor;
       this._retireEventSubscription({ reconnect: false });

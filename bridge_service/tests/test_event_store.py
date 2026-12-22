@@ -811,6 +811,42 @@ def test_purge_thread_removes_replayable_payloads_and_advances_its_floor(
     assert remaining == []
 
 
+def test_replay_shows_whether_a_saved_cursor_belongs_to_this_journal(
+    event_store_factory,
+) -> None:
+    """Home Assistant relies on these answers to notice a restored journal."""
+
+    store = event_store_factory()
+    for index, thread_id in enumerate(("thr_kept", "thr_kept", "thr_newest")):
+        newest = store.append(
+            operation_key=f"journal-position:{index}",
+            scope="thread",
+            thread_id=thread_id,
+            event_type="message.created",
+            payload={"index": index},
+        )
+
+    def newest_cursor() -> int:
+        batch = store.replay(
+            after_cursor=0, scopes=("thread",), thread_ids=("journal-head",), limit=1
+        )
+        assert batch.events == []
+        return batch.next_cursor
+
+    assert store.replay(after_cursor=newest.cursor - 1, limit=1).events == [newest]
+    assert newest_cursor() == newest.cursor
+
+    beyond = store.replay(after_cursor=newest.cursor + 5, limit=1)
+    assert (beyond.events, beyond.next_cursor) == ([], newest.cursor + 5)
+
+    # Deleting the newest chat lowers the newest cursor of a healthy journal, so
+    # its removed event has to be reported as expired rather than as missing.
+    store.purge_thread("thr_newest")
+    assert newest_cursor() == newest.cursor - 1
+    with pytest.raises(EventCursorExpiredError):
+        store.replay(after_cursor=newest.cursor - 1, limit=1)
+
+
 def test_thread_retention_automatically_compacts_oldest_payload_bytes(
     event_store_factory,
 ) -> None:
