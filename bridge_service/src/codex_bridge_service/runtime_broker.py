@@ -3132,10 +3132,13 @@ class RuntimeBroker:
         # policy will precede this dispatch, including after durable recovery.
         # Apply this run's accepted scope on every turn instead of inheriting
         # the previous turn's sandbox or a submission-time restoration flag.
+        # Select the managed profile by name. A legacy sandboxPolicy replaces it
+        # with a broad-read built-in profile, which the App's requirements
+        # forbid and Codex 0.176.0 and later reject.
         # Assist starts/resumes with its immutable named permission profile.
         # A generic read-only turn override would replace that restricted grant.
         if not (thread.assist_origin and thread.assist_mcp_servers is not None):
-            turn_params["sandboxPolicy"] = policy.sandbox_policy
+            turn_params["permissions"] = policy.permission_profile
         if self.supports_plan_mode:
             turn_params["collaborationMode"] = {
                 "mode": run.collaboration_mode,

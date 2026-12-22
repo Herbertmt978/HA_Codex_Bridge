@@ -2338,15 +2338,8 @@ def test_new_thread_uses_managed_profile_and_turn_applies_accepted_sandbox(
                 "effort": "high",
                 "approvalPolicy": approval_policy,
                 "approvalsReviewer": "user",
-                "sandboxPolicy": (
-                    {"type": "readOnly", "networkAccess": False}
-                    if mode is RunMode.OBSERVE else {
-                        "type": "workspaceWrite",
-                        "writableRoots": [cwd],
-                        "networkAccess": False,
-                        "excludeSlashTmp": True,
-                        "excludeTmpdirEnvVar": True,
-                    }
+                "permissions": (
+                    "ha_observe" if mode is RunMode.OBSERVE else "ha_bridge"
                 ),
             }
         ]
@@ -2961,13 +2954,7 @@ def test_existing_thread_resumes_then_starts_a_fresh_turn_with_safe_overrides(
             "effort": "high",
             "approvalPolicy": "on-request",
             "approvalsReviewer": "user",
-            "sandboxPolicy": {
-                "type": "workspaceWrite",
-                "writableRoots": [cwd],
-                "networkAccess": False,
-                "excludeSlashTmp": True,
-                "excludeTmpdirEnvVar": True,
-            },
+            "permissions": "ha_bridge",
         }
     finally:
         broker.close()
@@ -8982,8 +8969,7 @@ def test_plan_turn_uses_native_mode_and_read_only_execution_policy(
                 "developer_instructions": None,
             },
         }
-        assert start["sandboxPolicy"]["type"] == "readOnly"
-        assert start["sandboxPolicy"]["networkAccess"] is False
+        assert start["permissions"] == "ha_observe"
         assert thread.mode == RunMode.EDIT
         assert storage.load_thread(thread.thread_id).collaboration_mode == "plan"
         assert broker.supports_plan_mode is True
@@ -9808,13 +9794,7 @@ def test_plan_denies_command_and_file_approvals_but_keeps_questions_and_execute(
                 "developer_instructions": None,
             },
         }
-        assert _requests(client, "turn/start")[1]["sandboxPolicy"] == {
-            "type": "workspaceWrite",
-            "writableRoots": [workspace],
-            "networkAccess": False,
-            "excludeSlashTmp": True,
-            "excludeTmpdirEnvVar": True,
-        }
+        assert _requests(client, "turn/start")[1]["permissions"] == "ha_bridge"
         assert client.emit_request(
             "item/commandExecution/requestApproval",
             {
@@ -10606,7 +10586,7 @@ def test_queued_plan_then_execute_applies_dispatch_policy_after_recovery(
             for params in _requests(client, "turn/start")
             if params["clientUserMessageId"] == "queue-policy-plan"
         )
-        assert plan_start["sandboxPolicy"]["type"] == "readOnly"
+        assert plan_start["permissions"] == "ha_observe"
         if restart_at == "after_plan":
             _restore_durable_runtime_checkpoint_after_stopping(broker, storage)
             client = new_client()
@@ -10625,15 +10605,9 @@ def test_queued_plan_then_execute_applies_dispatch_policy_after_recovery(
             if params["clientUserMessageId"] == "queue-policy-execute"
         ]
         assert len(execute_starts) == 1
-        policy = execute_starts[0]["sandboxPolicy"]
-        assert policy["type"] == (
-            "workspaceWrite" if mode is RunMode.EDIT else "readOnly"
+        assert execute_starts[0]["permissions"] == (
+            "ha_bridge" if mode is RunMode.EDIT else "ha_observe"
         )
-        assert policy["networkAccess"] is False
-        if mode is RunMode.EDIT:
-            assert policy["writableRoots"] == [
-                str(storage.resolve_workspace_path(thread.workspace_path))
-            ]
         assert execute_starts[0]["collaborationMode"]["mode"] == "default"
     finally:
         broker.close()

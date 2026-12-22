@@ -191,9 +191,7 @@ def test_policy_mode_switch_cold_resumes_same_provider_thread_and_history(
         assert peer.resume_history == [[peer.turn_history[0]]]
         assert peer.loaded_settings["config"]["default_permissions"] == second_profile
         assert turns[1]["collaborationMode"]["mode"] == second_mode
-        assert turns[1]["sandboxPolicy"]["type"] == (
-            "readOnly" if second_mode == "plan" else "workspaceWrite"
-        )
+        assert turns[1]["permissions"] == second_profile
 
         _complete(peer, remote_thread_id=provider_id, turn_id=_turn_id)
         _wait_until(lambda: _wait_run_terminal(storage, thread.thread_id, second.run_id) == "run.completed")

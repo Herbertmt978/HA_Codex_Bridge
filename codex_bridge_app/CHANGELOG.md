@@ -2,6 +2,16 @@
 
 All notable App changes are recorded here.
 
+## 1.13.34
+
+- Bundles the Sigstore-verified Codex runtime `0.179.0`.
+- Starts every chat turn with the App's managed permission profile. Codex `0.176.0` and later reject the older sandbox setting that the Bridge sent, so chats could not start on those versions.
+- Limits commands in a chat to reading their own workspace and system files. The older setting also let them read other workspaces. Commands that may edit the workspace can now also write its `.git`, `.codex`, `.agents`, `.cursor` and `.vscode` folders, as the managed profile defines, so Git commits work without a separate approval.
+- Updates the browser worker's Chromium packages from Alpine `156.0.8078.79-r0` to `158.0.8127.107-r0`, with matching SHA-256 pins and startup attestation. The browser worker remains off unless `enable_browser` is turned on.
+- Updates the hash-locked runtime, including FastAPI `0.168.3`, Starlette `1.10.0`, Uvicorn `0.58.0`, python-multipart `0.0.37` and pydantic-settings `2.16.4`.
+- Keeps model and reasoning-level choices dynamically discovered from that runtime.
+- Bundles Bridge `0.20.1` without changing its Integration API compatibility.
+
 ## 1.13.33
 
 - Bundles the Sigstore-verified Codex runtime `0.171.0`.

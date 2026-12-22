@@ -68,7 +68,7 @@ def main() -> int:
                 extract_runtime_schema_documents(args.schema_dir.resolve())
                 shutil.copytree(args.schema_dir.resolve(), schema_root, symlinks=True)
                 if args.experimental_schema_dir is not None:
-                    _project_plan_schema(schema_root, args.experimental_schema_dir.resolve())
+                    _project_turn_schema(schema_root, args.experimental_schema_dir.resolve())
                 contract = extract_protocol_contract(schema_root, codex_version=args.codex_version)
                 stable_schema, v2_schema = extract_runtime_schema_documents(schema_root)
         else:
@@ -104,7 +104,7 @@ def main() -> int:
                     )
                     if completed.returncode != 0:
                         raise ProtocolContractError("Codex experimental schema generation failed")
-                    _project_plan_schema(schema_root, experimental_root)
+                    _project_turn_schema(schema_root, experimental_root)
                 finally:
                     if experimental_root.is_dir():
                         shutil.rmtree(experimental_root)
@@ -142,8 +142,8 @@ def main() -> int:
         return _fail(str(error))
 
 
-def _project_plan_schema(stable_root: Path, experimental_root: Path) -> None:
-    """Include only the verified native turn/start planning field.
+def _project_turn_schema(stable_root: Path, experimental_root: Path) -> None:
+    """Include only the verified native turn/start planning and permission fields.
 
     Keep all stable method envelopes and unrelated experimental fields unchanged.
     The native initialise handshake already opts into experimentalApi.
@@ -167,7 +167,13 @@ def _project_plan_schema(stable_root: Path, experimental_root: Path) -> None:
         for dependency in ("CollaborationMode", "ModeKind", "Settings", "ReasoningEffort"):
             if stable_definitions.get(dependency) != experimental_definitions.get(dependency):
                 raise ProtocolContractError("native collaboration schema dependencies changed")
+        permissions = experimental_definitions[name]["properties"].get("permissions")
+        # Every App turn selects its managed profile by name. Stop here if Codex
+        # drops or reshapes the field instead of shipping turns it would reject.
+        if not isinstance(permissions, dict) or permissions.get("type") != ["string", "null"]:
+            raise ProtocolContractError("native turn permission profile schema is unavailable")
         stable_definitions[name]["properties"]["collaborationMode"] = field
+        stable_definitions[name]["properties"]["permissions"] = permissions
         stable_path.write_text(json.dumps(stable, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
 
 
