@@ -83,21 +83,21 @@ def test_app_startup_requires_separate_browser_proof_after_explicit_opt_in() -> 
 def test_dockerfile_pins_the_alpine_chromium_package_and_verifies_its_version() -> None:
     dockerfile = (APP_ROOT / "Dockerfile").read_text(encoding="utf-8")
 
-    assert CHROMIUM_VERSION == "158.0.8127.36"
-    assert "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-158.0.8127.36-r0.apk" in dockerfile
-    assert "48513d7cc542b7c5e2048ded5906e991f1d6765b9c2230d6be3af484cdde5577" in dockerfile
-    assert "181180283e77db22cac7ba0fbb7d81fbc3e5b0e52dbcfb2ef061a1931452208e" in dockerfile
-    assert "/tmp/chromium-158.0.8127.36-r0.apk\" | sha256sum -c -" in dockerfile
-    assert "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-common-158.0.8127.36-r0.apk" in dockerfile
-    assert "/tmp/chromium-common-158.0.8127.36-r0.apk\" | sha256sum -c -" in dockerfile
-    assert "apk add --no-cache /tmp/chromium-158.0.8127.36-r0.apk" in dockerfile
-    assert "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-angle-158.0.8127.36-r0.apk" in dockerfile
-    assert "9cdf9ff0177d473409df7edef922b0ed11a5c6c69c3cdeb4c50cd4e28a032b84" in dockerfile
-    assert "/tmp/chromium-angle-158.0.8127.36-r0.apk\" | sha256sum -c -" in dockerfile
+    assert CHROMIUM_VERSION == "158.0.8127.107"
+    assert "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-158.0.8127.107-r0.apk" in dockerfile
+    assert "01d5a1488fbb9e25c76e3b9997d353331b89dc9300ef000cb97474a226c36c9a" in dockerfile
+    assert "1a89f3d60ff0a7633c7253aa02e4b98bfee61d585770b313a2b334b4e3826f91" in dockerfile
+    assert "/tmp/chromium-158.0.8127.107-r0.apk\" | sha256sum -c -" in dockerfile
+    assert "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-common-158.0.8127.107-r0.apk" in dockerfile
+    assert "/tmp/chromium-common-158.0.8127.107-r0.apk\" | sha256sum -c -" in dockerfile
+    assert "apk add --no-cache /tmp/chromium-158.0.8127.107-r0.apk" in dockerfile
+    assert "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/chromium-angle-158.0.8127.107-r0.apk" in dockerfile
+    assert "c3dc29636aa8a7c08c5ff88c9326c226d6a49e2b1344ff7713081baa613edeb5" in dockerfile
+    assert "/tmp/chromium-angle-158.0.8127.107-r0.apk\" | sha256sum -c -" in dockerfile
     install = next(line for line in dockerfile.splitlines() if "apk add --no-cache /tmp/chromium-" in line)
-    assert "/tmp/chromium-common-158.0.8127.36-r0.apk" in install
-    assert "/tmp/chromium-angle-158.0.8127.36-r0.apk" in install
-    assert 'test "$(/usr/bin/chromium-browser --product-version)" = "158.0.8127.36"' in dockerfile
+    assert "/tmp/chromium-common-158.0.8127.107-r0.apk" in install
+    assert "/tmp/chromium-angle-158.0.8127.107-r0.apk" in install
+    assert 'test "$(/usr/bin/chromium-browser --product-version)" = "158.0.8127.107"' in dockerfile
 
 
 def test_browser_thread_limit_is_bounded_with_room_for_chromium_printing() -> None:
