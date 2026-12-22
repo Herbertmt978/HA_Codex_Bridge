@@ -407,6 +407,20 @@ def test_sandbox_probe_uses_behavioral_denial_checks() -> None:
     assert re.search(r"def _no_inherited_sockets\(", probe)
 
 
+@pytest.mark.skipif(
+    sys.platform != "linux" or os.geteuid() == 0,
+    reason="needs a Linux account without mount privileges",
+)
+def test_sandbox_probe_recognises_a_denied_pivot_root_on_this_kernel(
+    tmp_path: Path,
+) -> None:
+    spec = importlib.util.spec_from_file_location("sandbox_probe_under_test", SANDBOX_PROBE)
+    assert spec is not None and spec.loader is not None
+    probe = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(probe)
+    assert probe._pivot_root_denied(tmp_path)
+
+
 def test_sandbox_probe_covers_private_and_outside_read_sentinels() -> None:
     assert SANDBOX_PROBE.is_file(), "sandbox_probe.py is missing"
     text = SANDBOX_PROBE.read_text(encoding="utf-8")

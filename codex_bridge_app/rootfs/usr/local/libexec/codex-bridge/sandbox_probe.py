@@ -413,7 +413,6 @@ def _mount_operation_denied(operation: str, workspace: Path) -> bool:
     if child == 0:
         try:
             libc = ctypes.CDLL(None, use_errno=True)
-            missing = b"/tmp/.codex-sandbox-mount-target-must-not-exist"
             workspace_mount = os.fsencode(workspace)
             ctypes.set_errno(0)
             if operation == "mount":
@@ -440,10 +439,13 @@ def _mount_operation_denied(operation: str, workspace: Path) -> bool:
                     os._exit(2)
                 function = libc.syscall
                 function.restype = ctypes.c_long
+                # The root is always busy, so even a privileged call changes
+                # nothing and fails with EBUSY. The path must exist: Linux 7.0
+                # reports a missing one before it checks the privilege.
                 result = function(
                     ctypes.c_long(syscall_number),
-                    ctypes.c_char_p(missing),
-                    ctypes.c_char_p(missing),
+                    ctypes.c_char_p(b"/"),
+                    ctypes.c_char_p(b"/"),
                 )
             else:
                 os._exit(2)

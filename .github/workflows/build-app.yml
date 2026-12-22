@@ -150,8 +150,24 @@ jobs:
             io.hass.type=app
             io.hass.name=Codex Bridge
             io.hass.description=Run Codex privately inside Home Assistant
+          # The chat check below needs the image that this job built.
+          load: ${{ matrix.arch == 'amd64' }}
           push: "false"
           version: ${{ steps.config_version.outputs.version }}
+
+      # Verified Codex updates merge themselves once this job passes, so it has
+      # to prove that the new Codex can still hold a chat through the Bridge.
+      - name: Hold real Codex chats in the built App
+        if: matrix.arch == 'amd64'
+        timeout-minutes: 10
+        env:
+          VERSION: ${{ steps.config_version.outputs.version }}
+        run: |
+          # Ubuntu's kernel adds network rules that this AppArmor 3 profile
+          # doesn't know, and without the pin they block the App's DNS.
+          sudo apparmor_parser --replace \
+            --policy-features=/etc/apparmor.d/abi/3.0 codex_bridge_app/apparmor.txt
+          python scripts/check_app_chats.py --image "${PER_ARCH_IMAGE}:${VERSION}"
 
   verification:
     name: App image verification
