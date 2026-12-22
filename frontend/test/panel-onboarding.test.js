@@ -444,6 +444,31 @@ describe("HA-first panel integration", () => {
     expect(panel._systemEventCursor).toBe(5);
   });
 
+  it.each([
+    ["journal_restarted", 3],
+    ["cursor_gap", 5860],
+  ])("resubscribes to account updates after a %s snapshot", async (reason, after) => {
+    vi.useFakeTimers();
+    try {
+      const panel = createPanel();
+      panel._config = { connection_type: "supervisor", api_version: 1 };
+      const subscribeMessage = vi.fn(async () => vi.fn());
+      panel._hass = { connection: { subscribeMessage } };
+      panel._systemEventCursor = 5860;
+      panel._systemEventSubscriptionActive = true;
+      vi.spyOn(panel, "_scheduleSystemRefresh").mockImplementation(() => {});
+
+      panel._handleSystemEvent({ type: "snapshot_required", reason, cursor: 3 });
+      await vi.advanceTimersByTimeAsync(500);
+
+      expect(subscribeMessage).toHaveBeenCalledOnce();
+      expect(subscribeMessage.mock.calls[0][1]).toMatchObject({ after, scopes: ["auth", "runtime"] });
+      panel.remove();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("renders safe setup/account/runtime surfaces without private connection data", () => {
     const panel = createPanel();
     panel._config = {

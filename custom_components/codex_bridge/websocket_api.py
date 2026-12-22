@@ -1495,6 +1495,7 @@ async def ws_subscribe_events(
                                 {
                                     "cursor": envelope["cursor"],
                                     "minimum_cursor": envelope["cursor"],
+                                    "reason": envelope["reason"],
                                     "scope": envelope.get("scope", "global"),
                                     **(
                                         {"thread_id": envelope["thread_id"]}
@@ -1801,6 +1802,7 @@ def _legacy_snapshot_event(snapshot: dict[str, Any]) -> dict[str, Any]:
         "payload": {
             "code": "snapshot_required",
             "scope": snapshot["scope"],
+            **({"reason": snapshot["reason"]} if "reason" in snapshot else {}),
             **({"thread_id": snapshot["thread_id"]} if "thread_id" in snapshot else {}),
         },
         "timestamp": "",

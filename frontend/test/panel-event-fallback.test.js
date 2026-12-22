@@ -304,6 +304,51 @@ describe("polling event fallback", () => {
     expect(panel._sequence).toBe(snapshot.sequence);
   });
 
+  it.each([
+    ["compatibility", { ...controlEvent("bridge.snapshot_required", { reason: "journal_restarted" }), sequence: 3 }, 3],
+    ["raw", { type: "snapshot_required", reason: "journal_restarted", cursor: 3 }, 3],
+    ["empty journal", { ...controlEvent("bridge.snapshot_required", { reason: "journal_restarted" }), sequence: 0 }, 0],
+  ])("follows a restarted App journal back to its lower cursor (%s)", async (_label, snapshot, cursor) => {
+    const panel = pollingPanel(null);
+    panel._listPendingInteractions = vi.fn().mockResolvedValue([]);
+    panel._callWS = vi.fn(async (action) => {
+      if (action === "get_thread") return threadRecord("thr_safe", "Restored chat");
+      if (["get_events", "list_artifacts"].includes(action)) return [];
+      if (action === "get_status") return {};
+      throw new Error(`Unexpected action: ${action}`);
+    });
+    const subscribeMessage = vi.fn(async () => vi.fn());
+    panel._hass = { connection: { subscribeMessage } };
+    panel._sequence = 5860;
+    panel._eventStream = { ...panel._eventStream, cursor: 5860 };
+
+    panel._handleSubscribedEvent("thr_safe", snapshot);
+    await vi.waitFor(() => expect(subscribeMessage).toHaveBeenCalledOnce());
+
+    expect(subscribeMessage.mock.calls[0][1]).toMatchObject({ thread_id: "thr_safe", after: cursor });
+    subscribeMessage.mock.calls[0][0]({
+      ...controlEvent("message.created", { text: "New reply" }), sequence: cursor + 1,
+    });
+    expect(panel._sequence).toBe(cursor + 1);
+    expect(panel._events.map((event) => event.payload.text)).toEqual(["New reply"]);
+    panel.remove();
+  });
+
+  it.each([3, 9])("refreshes without losing its place when an ordinary snapshot is at %s", (sequence) => {
+    const panel = pollingPanel(null);
+    panel._refreshActiveThread = vi.fn();
+    panel._eventStream = { ...panel._eventStream, cursor: 9 };
+    panel._eventSubscriptionActive = true;
+
+    panel._handleSubscribedEvent("thr_safe", {
+      ...controlEvent("bridge.snapshot_required", { reason: "cursor_gap" }), sequence,
+    });
+
+    expect(panel._sequence).toBe(9);
+    expect(panel._eventSubscriptionActive).toBe(false);
+    expect(panel._refreshActiveThread).toHaveBeenCalledWith(expect.objectContaining({ cursorFloor: 9 }));
+  });
+
   it("retries transient snapshot failures quietly just after creating a chat", async () => {
     const panel = document.createElement("codex-bridge-panel");
     document.body.append(panel);
