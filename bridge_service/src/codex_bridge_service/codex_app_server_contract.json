@@ -114,9 +114,9 @@
     "windowsSandbox/readiness",
     "windowsSandbox/setupStart"
   ],
-  "codexVersion": "codex-cli 0.171.0",
+  "codexVersion": "codex-cli 0.179.0",
   "contractVersion": 1,
-  "schemaBundleSha256": "8a2676d336977f7711eaf11393c7b9a1042084c1c1e3f71524ef60c46fb13c52",
+  "schemaBundleSha256": "6720866d55491605dd8f38e6bbbf136b8673b2fbaa957b0af622130bf17b3b31",
   "serverNotifications": [
     "account/gatewayOAuth/changed",
     "account/login/completed",
@@ -190,6 +190,7 @@
     "thread/realtime/transcript/delta",
     "thread/realtime/transcript/done",
     "thread/reverted",
+    "thread/sample/textDelta",
     "thread/search/partial",
     "thread/section/changed",
     "thread/settings/updated",
@@ -218,6 +219,6 @@
     "item/tool/requestUserInput",
     "mcpServer/elicitation/request"
   ],
-  "stableSchemaSha256": "394b99f5969f714851b1b2a29d587ac3992f49f76df9f392684c8c97b0e6a83c",
-  "v2SchemaSha256": "b31f2b8811d5125d7ddbbbf29cd28c8e7b73cfca332d0afb9a701378aebd6541"
+  "stableSchemaSha256": "5871a9548eb3b70c000c8341bcd123a2ff10357a20b632accadd9a016ffd9928",
+  "v2SchemaSha256": "975b8708f367b3dd6c00186d14c8a0c6c7d36b537137f0a064c853bc837a602d"
 }

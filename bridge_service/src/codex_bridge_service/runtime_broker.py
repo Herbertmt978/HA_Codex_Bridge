@@ -23,7 +23,12 @@ from .codex_app_server import (
     AppServerNotification,
     AppServerRequest,
 )
-from .codex_app_server_contract import load_bundled_protocol_contract
+from .codex_app_server_contract import (
+    DYNAMIC_TOOL_CALL_FIELDS,
+    DYNAMIC_TOOL_RESULT_FORMAT_FIELD,
+    DYNAMIC_TOOL_RESULT_FORMATS,
+    load_bundled_protocol_contract,
+)
 from .browser_broker import BrowserBroker, BrowserInvocationContext
 from .browser_contract import browser_dynamic_tool_spec
 from .host_access import HostAccessError, HostAccessManager, HostLease
@@ -3132,10 +3137,13 @@ class RuntimeBroker:
         # policy will precede this dispatch, including after durable recovery.
         # Apply this run's accepted scope on every turn instead of inheriting
         # the previous turn's sandbox or a submission-time restoration flag.
+        # Select the managed profile by name. A legacy sandboxPolicy replaces it
+        # with a broad-read built-in profile, which the App's requirements
+        # forbid and Codex 0.176.0 and later reject.
         # Assist starts/resumes with its immutable named permission profile.
         # A generic read-only turn override would replace that restricted grant.
         if not (thread.assist_origin and thread.assist_mcp_servers is not None):
-            turn_params["sandboxPolicy"] = policy.sandbox_policy
+            turn_params["permissions"] = policy.permission_profile
         if self.supports_plan_mode:
             turn_params["collaborationMode"] = {
                 "mode": run.collaboration_mode,
@@ -6117,14 +6125,17 @@ def _dynamic_tool_call_params(
     envelope fields would weaken the ownership contract at the model boundary.
     """
 
-    if not isinstance(params, dict) or set(params) != {
-        "arguments",
-        "callId",
-        "namespace",
-        "threadId",
-        "tool",
-        "turnId",
-    }:
+    if (
+        not isinstance(params, dict)
+        or set(params) - {DYNAMIC_TOOL_RESULT_FORMAT_FIELD} != DYNAMIC_TOOL_CALL_FIELDS
+    ):
+        return None
+    # Codex names a result format that it can also accept. Bridge tools always
+    # answer with ``contentItems``, so a known value is checked and then ignored.
+    if params.get(DYNAMIC_TOOL_RESULT_FORMAT_FIELD) not in (
+        None,
+        *DYNAMIC_TOOL_RESULT_FORMATS,
+    ):
         return None
     thread_id = params.get("threadId")
     turn_id = params.get("turnId")

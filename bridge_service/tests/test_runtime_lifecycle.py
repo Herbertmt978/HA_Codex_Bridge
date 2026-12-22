@@ -548,13 +548,10 @@ def test_ha_lifecycle_uses_one_shared_client_for_catalogue_account_limits_and_tu
         "default_permissions": "ha_bridge",
         "web_search": "cached",
     }
-    assert turn_request["sandboxPolicy"] == {
-        "type": "workspaceWrite",
-        "writableRoots": [thread_request["cwd"]],
-        "networkAccess": False,
-        "excludeSlashTmp": True,
-        "excludeTmpdirEnvVar": True,
-    }
+    # Codex 0.176.0 and later reject a legacy sandboxPolicy because the App's
+    # requirements forbid the built-in profile it maps to.
+    assert turn_request["permissions"] == "ha_bridge"
+    assert "sandboxPolicy" not in turn_request
     _wait_until(
         lambda: (
             not any(

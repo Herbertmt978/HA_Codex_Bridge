@@ -68,6 +68,22 @@ def _schema_bundle(tmp_path: Path) -> Path:
             "ToolRequestUserInputResponse",
         )
     }
+    # The generator refuses a bundle whose tool call it does not recognise.
+    text = {"type": "string"}
+    stable_definitions["DynamicToolCallParams"] = {
+        "type": "object",
+        "properties": {
+            "arguments": True,
+            "callId": text,
+            "namespace": {"type": ["string", "null"]},
+            "supportedResultFormat": {"$ref": "#/definitions/DynamicToolResultFormat"},
+            "threadId": text,
+            "tool": text,
+            "turnId": text,
+        },
+        "required": ["arguments", "callId", "threadId", "tool", "turnId"],
+    }
+    stable_definitions["DynamicToolResultFormat"] = {**text, "enum": ["structuredContent"]}
     (root / "codex_app_server_protocol.schemas.json").write_text(
         json.dumps({"definitions": stable_definitions}),
         encoding="utf-8",
