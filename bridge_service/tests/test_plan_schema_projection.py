@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+import codex_bridge_service
 from codex_bridge_service.codex_app_server_contract import (
     AppServerProtocolValidator,
     ProtocolContractError,
@@ -82,3 +83,31 @@ def test_turn_permission_profile_is_validated_against_pinned_schema():
     request["params"]["permissions"] = {"type": "workspaceWrite"}
     with pytest.raises(ProtocolContractError):
         validator.validate_client_request(request)
+
+
+def _write_tool_call_schema(tmp_path, change):
+    schema = json.loads(
+        (Path(codex_bridge_service.__file__).parent / "codex_app_server_protocol.schema.json").read_text(encoding="utf-8")
+    )
+    change(schema["definitions"])
+    (tmp_path / "codex_app_server_protocol.schemas.json").write_text(json.dumps(schema), encoding="utf-8")
+    return tmp_path
+
+
+def test_tool_call_check_accepts_the_pinned_schema(tmp_path):
+    _generator()._require_known_tool_call_fields(_write_tool_call_schema(tmp_path, lambda _: None))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda d: d["DynamicToolCallParams"]["properties"].update(newField={"type": "string"}),
+        lambda d: d["DynamicToolCallParams"]["properties"].pop("namespace"),
+        lambda d: d["DynamicToolCallParams"]["required"].append("supportedResultFormat"),
+        lambda d: d["DynamicToolResultFormat"]["enum"].append("newFormat"),
+        lambda d: d.pop("DynamicToolCallParams"),
+    ],
+)
+def test_tool_call_check_stops_when_codex_changes_the_callback(tmp_path, change):
+    with pytest.raises(ProtocolContractError, match="tool call"):
+        _generator()._require_known_tool_call_fields(_write_tool_call_schema(tmp_path, change))

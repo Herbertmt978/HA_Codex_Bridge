@@ -1107,6 +1107,48 @@ def test_browser_tool_call_id_is_at_most_once_and_conflicts_fail_closed(
         broker.close()
 
 
+@pytest.mark.parametrize(
+    ("result_format", "accepted"),
+    [(None, True), ("structuredContent", True), ("unknownFormat", False)],
+)
+def test_browser_tool_callback_accepts_only_known_result_formats(
+    tmp_path: Path, result_format: str | None, accepted: bool
+) -> None:
+    storage, thread = _storage_and_thread(tmp_path)
+    client = ValidatorBackedAppServer()
+    browser = _BrowserBroker()
+    broker = _broker(
+        storage,
+        client,
+        browser_broker=browser,
+        browser_dynamic_tools_enabled=True,
+    )
+    try:
+        broker.submit_prompt(thread.thread_id, "Open a page")
+        _run_id, remote_thread_id, turn_id = _active_ids(storage, thread.thread_id)
+        result = client.request_handlers["item/tool/call"](
+            AppServerRequest(
+                request_id="result-format",
+                method="item/tool/call",
+                params={
+                    "namespace": "ha_browser",
+                    "threadId": remote_thread_id,
+                    "turnId": turn_id,
+                    "callId": "call_browser_format",
+                    "tool": "open",
+                    "arguments": {"url": "https://example.com"},
+                    "supportedResultFormat": result_format,
+                },
+                generation=1,
+            )
+        )
+
+        assert len(browser.invocations) == int(accepted)
+        assert (result != runtime_broker_module._browser_tool_rejection()) is accepted
+    finally:
+        broker.close()
+
+
 def test_browser_tool_callback_fails_closed_for_stale_unattended_or_extra_fields(
     tmp_path: Path,
 ) -> None:

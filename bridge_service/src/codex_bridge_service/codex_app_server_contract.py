@@ -18,6 +18,15 @@ _V2_SCHEMA_FILE = "codex_app_server_protocol.v2.schema.json"
 _SOURCE_STABLE_SCHEMA_FILE = "codex_app_server_protocol.schemas.json"
 _SOURCE_V2_SCHEMA_FILE = "codex_app_server_protocol.v2.schemas.json"
 _CONTRACT_VERSION = 1
+
+# The exact ``item/tool/call`` envelope that the Bridge accepts for its own
+# browser and host tools. The contract generator compares it with each Codex
+# release, because an unknown field makes the Bridge refuse every tool call.
+DYNAMIC_TOOL_CALL_FIELDS = frozenset(
+    {"arguments", "callId", "namespace", "threadId", "tool", "turnId"}
+)
+DYNAMIC_TOOL_RESULT_FORMAT_FIELD = "supportedResultFormat"
+DYNAMIC_TOOL_RESULT_FORMATS = ("structuredContent",)
 _MAX_SCHEMA_FILES = 512
 _MAX_SCHEMA_FILE_BYTES = 8 * 1024 * 1024
 _MAX_SCHEMA_BUNDLE_BYTES = 32 * 1024 * 1024

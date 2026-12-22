@@ -23,7 +23,12 @@ from .codex_app_server import (
     AppServerNotification,
     AppServerRequest,
 )
-from .codex_app_server_contract import load_bundled_protocol_contract
+from .codex_app_server_contract import (
+    DYNAMIC_TOOL_CALL_FIELDS,
+    DYNAMIC_TOOL_RESULT_FORMAT_FIELD,
+    DYNAMIC_TOOL_RESULT_FORMATS,
+    load_bundled_protocol_contract,
+)
 from .browser_broker import BrowserBroker, BrowserInvocationContext
 from .browser_contract import browser_dynamic_tool_spec
 from .host_access import HostAccessError, HostAccessManager, HostLease
@@ -6120,14 +6125,17 @@ def _dynamic_tool_call_params(
     envelope fields would weaken the ownership contract at the model boundary.
     """
 
-    if not isinstance(params, dict) or set(params) != {
-        "arguments",
-        "callId",
-        "namespace",
-        "threadId",
-        "tool",
-        "turnId",
-    }:
+    if (
+        not isinstance(params, dict)
+        or set(params) - {DYNAMIC_TOOL_RESULT_FORMAT_FIELD} != DYNAMIC_TOOL_CALL_FIELDS
+    ):
+        return None
+    # Codex names a result format that it can also accept. Bridge tools always
+    # answer with ``contentItems``, so a known value is checked and then ignored.
+    if params.get(DYNAMIC_TOOL_RESULT_FORMAT_FIELD) not in (
+        None,
+        *DYNAMIC_TOOL_RESULT_FORMATS,
+    ):
         return None
     thread_id = params.get("threadId")
     turn_id = params.get("turnId")

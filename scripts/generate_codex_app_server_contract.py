@@ -14,6 +14,9 @@ BRIDGE_SOURCE = REPOSITORY_ROOT / "bridge_service" / "src"
 sys.path.insert(0, str(BRIDGE_SOURCE))
 
 from codex_bridge_service.codex_app_server_contract import (  # noqa: E402
+    DYNAMIC_TOOL_CALL_FIELDS,
+    DYNAMIC_TOOL_RESULT_FORMAT_FIELD,
+    DYNAMIC_TOOL_RESULT_FORMATS,
     ProtocolContractError,
     extract_protocol_contract,
     extract_runtime_schema_documents,
@@ -69,6 +72,7 @@ def main() -> int:
                 shutil.copytree(args.schema_dir.resolve(), schema_root, symlinks=True)
                 if args.experimental_schema_dir is not None:
                     _project_turn_schema(schema_root, args.experimental_schema_dir.resolve())
+                _require_known_tool_call_fields(schema_root)
                 contract = extract_protocol_contract(schema_root, codex_version=args.codex_version)
                 stable_schema, v2_schema = extract_runtime_schema_documents(schema_root)
         else:
@@ -105,6 +109,7 @@ def main() -> int:
                     if completed.returncode != 0:
                         raise ProtocolContractError("Codex experimental schema generation failed")
                     _project_turn_schema(schema_root, experimental_root)
+                    _require_known_tool_call_fields(schema_root)
                 finally:
                     if experimental_root.is_dir():
                         shutil.rmtree(experimental_root)
@@ -175,6 +180,27 @@ def _project_turn_schema(stable_root: Path, experimental_root: Path) -> None:
         stable_definitions[name]["properties"]["collaborationMode"] = field
         stable_definitions[name]["properties"]["permissions"] = permissions
         stable_path.write_text(json.dumps(stable, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def _require_known_tool_call_fields(schema_root: Path) -> None:
+    """Stop when Codex changes the tool call that the Bridge validates exactly.
+
+    The Bridge refuses unknown fields, so a new one would silently disable the
+    browser tools and full Home Assistant OS access in every chat.
+    """
+    stable = json.loads(
+        (schema_root / "codex_app_server_protocol.schemas.json").read_text(encoding="utf-8")
+    )
+    definitions = stable["definitions"]
+    call = definitions.get("DynamicToolCallParams", {})
+    result_format = definitions.get("DynamicToolResultFormat", {})
+    if (
+        set(call.get("properties", {}))
+        != DYNAMIC_TOOL_CALL_FIELDS | {DYNAMIC_TOOL_RESULT_FORMAT_FIELD}
+        or set(call.get("required", [])) != DYNAMIC_TOOL_CALL_FIELDS - {"namespace"}
+        or result_format.get("enum") != list(DYNAMIC_TOOL_RESULT_FORMATS)
+    ):
+        raise ProtocolContractError("native tool call schema has changed")
 
 
 def _read_codex_version(command: str, environment: dict[str, str]) -> str:

@@ -142,3 +142,10 @@ def test_mode_change_detaches_host_session_and_keeps_ordinary_mode_confined(envi
     assert params["config"]["default_permissions"] == "ha_bridge"
     assert client.emit_request("item/tool/call", callback(normal_thread, normal_turn))["success"] is False
     assert not any(call.url.path == "/execute" for call in calls)
+
+
+def test_host_callback_accepts_the_structured_result_hint(environment):
+    _, remote_thread, turn = start(environment)
+    client = environment[3]
+    request = callback(remote_thread, turn, supportedResultFormat="structuredContent")
+    assert client.emit_request("item/tool/call", request)["success"] is True
