@@ -254,6 +254,25 @@ def test_arm64_build_verification_does_not_enable_unqualified_publication() -> N
     assert publisher["with"]["architectures"] == '["amd64"]'
 
 
+def test_app_verification_holds_real_codex_chats_in_the_image_it_built() -> None:
+    document, _ = _workflow("build-app")
+    verify = document["jobs"]["verify"]
+    steps = verify["steps"]
+    builder = next(step for step in steps if "build-image@" in step.get("uses", ""))
+    chats = next(step for step in steps if "check_app_chats.py" in str(step.get("run")))
+    assert builder["with"]["load"] == "${{ matrix.arch == 'amd64' }}"
+    assert steps.index(chats) > steps.index(builder)
+    assert chats["if"] == "matrix.arch == 'amd64'"
+    assert "continue-on-error" not in chats and "continue-on-error" not in verify
+    assert "apparmor_parser --replace codex_bridge_app/apparmor.txt" in chats["run"]
+    assert '--image "${PER_ARCH_IMAGE}:${VERSION}"' in chats["run"]
+    assert document["env"]["PER_ARCH_IMAGE"] == "ghcr.io/herbertmt978/amd64-ha-codex-bridge-app"
+    script = (ROOT / "scripts" / "check_app_chats.py").read_text(encoding="utf-8")
+    assert script.count('"run", "--detach", "--pull=never"') == 2, (
+        "the check must not fall back to an App image that was already published"
+    )
+
+
 def test_release_build_disables_optional_actions_cache_without_weakening_signing() -> None:
     document, _ = _workflow("build-app")
     publish = document["jobs"]["publish"]

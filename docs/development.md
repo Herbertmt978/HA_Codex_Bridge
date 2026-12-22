@@ -174,6 +174,8 @@ The Codex runtime uses a custom lock with verified archives, signatures and
 protocol schemas, so the daily `Verified Codex update` workflow owns runtime
 updates instead of Dependabot. It checks stable upstream releases, verifies
 the assets, regenerates the contract and opens a narrowly scoped App update.
+Before that update can merge, the required App build runs real chats against the
+new Codex, as described in [Real Codex chat check](#real-codex-chat-check).
 The lock includes Codex, its code-mode host and Bubblewrap from the same signed
 release. All three are required in the staged App; a missing companion prevents
 dynamic tools from running even when chat sign-in succeeds.
@@ -205,6 +207,38 @@ workflow-policy job rejects any `automation/codex-*` PR that changes a path
 outside the updater allowlist. The updater token can neither publish packages
 nor bypass failed checks. Set repository variable `CODEX_UPDATE_PAUSED` to
 `true` to stop new updater runs.
+
+## Real Codex chat check
+
+Unit tests replace Codex with a stand-in, and the contract check compares only
+schemas. Neither notices when a new Codex release refuses the Bridge's turns or
+its browser calls. `scripts/check_app_chats.py` does: it starts the built amd64
+App image under the App's own AppArmor profile and sends chats through the Bridge
+API to the real Codex, Bubblewrap and Chromium. The model, the account and the
+Supervisor endpoints are simulated on loopback, so no ChatGPT sign-in is needed.
+
+| Chat | What must be true |
+| --- | --- |
+| Edit, first and second message | Can write and commit in its own project |
+| The same Edit chat after the App restarts | Continues, with the same access |
+| Plan turn | Can read its project but not change it |
+| Observe | Can read its project but not change it |
+| Browser | The Bridge accepts the call and returns a public page |
+
+None of the first four rows may reach another project, the App's private data or the
+network. The App build workflow runs the check on every pull request that
+rebuilds the App. To run it yourself, use an amd64 Linux host with Docker,
+AppArmor and internet access, and an image that is already in Docker:
+
+```sh
+sudo apparmor_parser --replace codex_bridge_app/apparmor.txt
+python scripts/check_app_chats.py --image codex-bridge:dev
+```
+
+It takes between one and two minutes. It doesn't cover sign-in, real model
+behaviour, chats saved by an earlier Codex version, MCP, scheduled tasks, Full
+HAOS access or the ARM64 image. It doesn't replace native acceptance on Home
+Assistant OS.
 
 ## Contribution hygiene
 
