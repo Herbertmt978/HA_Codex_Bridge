@@ -6,7 +6,7 @@ ARG BUILD_ARCH=amd64
 LABEL \
     io.hass.type="app" \
     io.hass.arch="${BUILD_ARCH}" \
-    io.hass.version="1.13.34"
+    io.hass.version="1.13.35"
 
 COPY requirements-runtime.txt /tmp/requirements-runtime.txt
 COPY runtime-site-packages/ /tmp/runtime-site-packages/
@@ -54,7 +54,7 @@ RUN set -eux; \
     python /usr/local/libexec/codex-bridge/install_locked_assets.py \
       --arch "${BUILD_ARCH}" \
       --lock /tmp/codex-release.json \
-      --lock-digest 3e9aca41c57796a7b66fa12fa3a018938f91638cac9f89350870f0b14c1116ac \
+      --lock-digest bb7e9cb89785e8e22eb95c255456d843dd7e34ecaa50bd0ec9f0601212461bb1 \
       --assets-dir /tmp/assets \
       --destination /usr/local/bin; \
     install -d -o root -g root -m 0755 /opt/codex/bin; \
@@ -83,9 +83,9 @@ EXPOSE 8766
 
 ENTRYPOINT ["/usr/local/bin/codex-app-entrypoint"]
 
-ENV CODEX_BRIDGE_APP_VERSION="1.13.34" \
+ENV CODEX_BRIDGE_APP_VERSION="1.13.35" \
     CODEX_BRIDGE_VERSION="0.20.1" \
-    CODEX_BRIDGE_CODEX_VERSION="0.179.0" \
+    CODEX_BRIDGE_CODEX_VERSION="0.180.0" \
     CODEX_BRIDGE_ARCH="${BUILD_ARCH}" \
-    CODEX_BRIDGE_RELEASE_LOCK_DIGEST="3e9aca41c57796a7b66fa12fa3a018938f91638cac9f89350870f0b14c1116ac" \
+    CODEX_BRIDGE_RELEASE_LOCK_DIGEST="bb7e9cb89785e8e22eb95c255456d843dd7e34ecaa50bd0ec9f0601212461bb1" \
     CODEX_BRIDGE_SANDBOX_CONTRACT_VERSION="2"

@@ -2,70 +2,70 @@
   "assets": {
     "aarch64": {
       "bwrap": {
-        "decompressed_sha256": "0d784834f1674ff02aee25b42f2cbcfd27c5305863806cd6475d0eac8e33c378",
+        "decompressed_sha256": "57eb29cd8959f47ebf021e5fce49f1a154f60e8a8470f6f17a7226d32d044115",
         "decompressed_size": 529304,
         "name": "bwrap-aarch64-unknown-linux-musl.tar.gz",
-        "sha256": "923d0679ed49a2a8fc75d9566b7b5a6227c810fb9d35cb2ff7624adf0f07539f",
+        "sha256": "0073979f7e22ab2bb449634f522b5391c0be719f88d0948cdc6c14c309f0230c",
         "sigstore": {
           "format": "cosign-legacy",
-          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.179.0",
-          "integrated_time": 1797543211,
+          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.180.0",
+          "integrated_time": 1797986004,
           "issuer": "https://token.actions.githubusercontent.com",
           "log_id": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
-          "log_index": 4453511680,
+          "log_index": 4554376286,
           "name": "bwrap-aarch64-unknown-linux-musl.sigstore",
-          "sha256": "babe65de3b96b0b490b642c82a24ba6a695f8aa010f9a0c6d27f33b416326fa8",
-          "signed_sha256": "0d784834f1674ff02aee25b42f2cbcfd27c5305863806cd6475d0eac8e33c378",
-          "size": 8489,
+          "sha256": "3e9df826246950c07f66111a08f09896d26fe0eddb5dc987f575abde11f83192",
+          "signed_sha256": "57eb29cd8959f47ebf021e5fce49f1a154f60e8a8470f6f17a7226d32d044115",
+          "size": 8509,
           "transparency_log": "rekor.sigstore.dev",
-          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/bwrap-aarch64-unknown-linux-musl.sigstore"
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/bwrap-aarch64-unknown-linux-musl.sigstore"
         },
-        "size": 248954,
-        "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/bwrap-aarch64-unknown-linux-musl.tar.gz"
+        "size": 248951,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/bwrap-aarch64-unknown-linux-musl.tar.gz"
       },
       "codex": {
-        "decompressed_sha256": "ee3d5dc0b4aa3dd3ad758d580b91dac0e88a464d24e49c4e506d965969bbf6ac",
-        "decompressed_size": 309405088,
+        "decompressed_sha256": "d18547f82cd1c96d6610efd397cf313a64da3803bc2ee037fe20002ff65d624e",
+        "decompressed_size": 312354336,
         "name": "codex-aarch64-unknown-linux-musl.tar.gz",
-        "sha256": "822d7addc8c196cb61a6e34a6f5f95bbd8a60932c348784e70d6535582097a04",
+        "sha256": "4ed8e88d543f90fb5d695303f739f3ec50a515cf1d8cf04f6c24e3d5c9b7409c",
         "sigstore": {
           "format": "cosign-legacy",
-          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.179.0",
-          "integrated_time": 1797543206,
+          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.180.0",
+          "integrated_time": 1797986000,
           "issuer": "https://token.actions.githubusercontent.com",
           "log_id": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
-          "log_index": 4453510739,
+          "log_index": 4554375502,
           "name": "codex-aarch64-unknown-linux-musl.sigstore",
-          "sha256": "2c7c9b1a69da520dc5692feb5dc594588e67161fd57a891d7a9bdf71b7462133",
-          "signed_sha256": "ee3d5dc0b4aa3dd3ad758d580b91dac0e88a464d24e49c4e506d965969bbf6ac",
-          "size": 8509,
+          "sha256": "c2602542aabf447a5e07a252ff327eabce44dace97a01346c2fa7ed3cfd717dd",
+          "signed_sha256": "d18547f82cd1c96d6610efd397cf313a64da3803bc2ee037fe20002ff65d624e",
+          "size": 8489,
           "transparency_log": "rekor.sigstore.dev",
-          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-aarch64-unknown-linux-musl.sigstore"
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-aarch64-unknown-linux-musl.sigstore"
         },
-        "size": 127298425,
-        "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-aarch64-unknown-linux-musl.tar.gz"
+        "size": 128786008,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-aarch64-unknown-linux-musl.tar.gz"
       },
       "codex-code-mode-host": {
-        "decompressed_sha256": "daaa67b565c1e8480b94f6f23565c1d7e4cb349f11cb8f63fff37f8cee8e6e84",
-        "decompressed_size": 61925720,
+        "decompressed_sha256": "5b04ca9d454276596cfe9eae0b86122f6ce48cf999162dd72de374df59745773",
+        "decompressed_size": 61991256,
         "name": "codex-code-mode-host-aarch64-unknown-linux-musl.tar.gz",
-        "sha256": "7dd644f82480a0b45ea7e0591b2a5153d3052d8493d952ef2dbd4d8562b20d35",
+        "sha256": "e8bf862489d767f387807ddfd3b1c2c5fd51ecfba38d9fc432a35c83b92590e8",
         "sigstore": {
           "format": "cosign-legacy",
-          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.179.0",
-          "integrated_time": 1797543208,
+          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.180.0",
+          "integrated_time": 1797986001,
           "issuer": "https://token.actions.githubusercontent.com",
           "log_id": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
-          "log_index": 4453511010,
+          "log_index": 4554375700,
           "name": "codex-code-mode-host-aarch64-unknown-linux-musl.sigstore",
-          "sha256": "19ec85402f2683d4d906547548ab5a7d2fd7250e0bc2c33b67e321f9f465a7a6",
-          "signed_sha256": "daaa67b565c1e8480b94f6f23565c1d7e4cb349f11cb8f63fff37f8cee8e6e84",
+          "sha256": "055edc57df36f3a04d046104255e2346247a45ef806a861193d310ddae7d1752",
+          "signed_sha256": "5b04ca9d454276596cfe9eae0b86122f6ce48cf999162dd72de374df59745773",
           "size": 8509,
           "transparency_log": "rekor.sigstore.dev",
-          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-code-mode-host-aarch64-unknown-linux-musl.sigstore"
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-code-mode-host-aarch64-unknown-linux-musl.sigstore"
         },
-        "size": 23450337,
-        "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-code-mode-host-aarch64-unknown-linux-musl.tar.gz"
+        "size": 23454562,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-code-mode-host-aarch64-unknown-linux-musl.tar.gz"
       }
     },
     "amd64": {
@@ -73,83 +73,83 @@
         "decompressed_sha256": "91a245ea678a7ae642f383a22576c3c476d0d6d3e2321a553f3ed8d4d487ed74",
         "decompressed_size": 492984,
         "name": "bwrap-x86_64-unknown-linux-musl.tar.gz",
-        "sha256": "447fe1c0f86ea4de760c14f1eb05c7c0b085b844e70fc4d6c19bdaef7dfbaab5",
+        "sha256": "505798bc98cc19272b7b6cac10d298d16ca21f642514cb6fbfbdfd0f18b9e5a8",
         "sigstore": {
           "format": "cosign-legacy",
-          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.179.0",
-          "integrated_time": 1797545902,
+          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.180.0",
+          "integrated_time": 1797988401,
           "issuer": "https://token.actions.githubusercontent.com",
           "log_id": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
-          "log_index": 4454126035,
+          "log_index": 4555093397,
           "name": "bwrap-x86_64-unknown-linux-musl.sigstore",
-          "sha256": "8d3c9286037993fa47d5245866dab9b4f9a040843b06af874a9bd3376a5da166",
+          "sha256": "1b40478ecb3b7171f66b88074f95c89762e53438cece8020f1c275b8d99e6c1f",
           "signed_sha256": "91a245ea678a7ae642f383a22576c3c476d0d6d3e2321a553f3ed8d4d487ed74",
-          "size": 8489,
-          "transparency_log": "rekor.sigstore.dev",
-          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/bwrap-x86_64-unknown-linux-musl.sigstore"
-        },
-        "size": 251445,
-        "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/bwrap-x86_64-unknown-linux-musl.tar.gz"
-      },
-      "codex": {
-        "decompressed_sha256": "edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
-        "decompressed_size": 313966136,
-        "name": "codex-x86_64-unknown-linux-musl.tar.gz",
-        "sha256": "8b465d21c85547983e2b4c789f5c05075b746fcff7cd67455b65481c78c93e74",
-        "sigstore": {
-          "format": "cosign-legacy",
-          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.179.0",
-          "integrated_time": 1797545897,
-          "issuer": "https://token.actions.githubusercontent.com",
-          "log_id": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
-          "log_index": 4454124463,
-          "name": "codex-x86_64-unknown-linux-musl.sigstore",
-          "sha256": "9882162e51958c0256f4223b5353b410ec68e2822d916e802259a6043f9afd66",
-          "signed_sha256": "edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
-          "size": 8489,
-          "transparency_log": "rekor.sigstore.dev",
-          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-x86_64-unknown-linux-musl.sigstore"
-        },
-        "size": 125716598,
-        "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-x86_64-unknown-linux-musl.tar.gz"
-      },
-      "codex-code-mode-host": {
-        "decompressed_sha256": "f7d8d2508f4c757b712ba736579b95d3249b602245136760cd95770cd21d9fec",
-        "decompressed_size": 58952216,
-        "name": "codex-code-mode-host-x86_64-unknown-linux-musl.tar.gz",
-        "sha256": "38d6eed0a9bd7c7aad9d038c9a9c3bad36edf669b9523aec4723abef11b3763a",
-        "sigstore": {
-          "format": "cosign-legacy",
-          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.179.0",
-          "integrated_time": 1797545899,
-          "issuer": "https://token.actions.githubusercontent.com",
-          "log_id": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
-          "log_index": 4454124875,
-          "name": "codex-code-mode-host-x86_64-unknown-linux-musl.sigstore",
-          "sha256": "7b85d58b7b05b0759dce8332b94f00f5b9cf940641ca7646cd22759564f5c37d",
-          "signed_sha256": "f7d8d2508f4c757b712ba736579b95d3249b602245136760cd95770cd21d9fec",
           "size": 8509,
           "transparency_log": "rekor.sigstore.dev",
-          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-code-mode-host-x86_64-unknown-linux-musl.sigstore"
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/bwrap-x86_64-unknown-linux-musl.sigstore"
         },
-        "size": 23146792,
-        "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-code-mode-host-x86_64-unknown-linux-musl.tar.gz"
+        "size": 251445,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/bwrap-x86_64-unknown-linux-musl.tar.gz"
+      },
+      "codex": {
+        "decompressed_sha256": "046cfe6da4cb02263537141873d63f8a7b457062aabc4a47d99a08c37ccec51b",
+        "decompressed_size": 317412152,
+        "name": "codex-x86_64-unknown-linux-musl.tar.gz",
+        "sha256": "5e71d014a798f154f0bf569f7b3b580b6506ddc3981fadbe8c7947c9bb8ea008",
+        "sigstore": {
+          "format": "cosign-legacy",
+          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.180.0",
+          "integrated_time": 1797988396,
+          "issuer": "https://token.actions.githubusercontent.com",
+          "log_id": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
+          "log_index": 4555092337,
+          "name": "codex-x86_64-unknown-linux-musl.sigstore",
+          "sha256": "1d407e8ded0f103aec74f9582600ff07ec0a19564d6a8c88c2831772d0417330",
+          "signed_sha256": "046cfe6da4cb02263537141873d63f8a7b457062aabc4a47d99a08c37ccec51b",
+          "size": 8509,
+          "transparency_log": "rekor.sigstore.dev",
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-x86_64-unknown-linux-musl.sigstore"
+        },
+        "size": 127284127,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-x86_64-unknown-linux-musl.tar.gz"
+      },
+      "codex-code-mode-host": {
+        "decompressed_sha256": "9bfdaf2e6b076332cef23bc463e7546688400a5cb2ea9ccce45d31c0be907012",
+        "decompressed_size": 58960408,
+        "name": "codex-code-mode-host-x86_64-unknown-linux-musl.tar.gz",
+        "sha256": "2de8c46ca180946201e04e0ccbdadc595c859b95a4530310ae07b9e6a9636c98",
+        "sigstore": {
+          "format": "cosign-legacy",
+          "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.180.0",
+          "integrated_time": 1797988398,
+          "issuer": "https://token.actions.githubusercontent.com",
+          "log_id": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
+          "log_index": 4555092599,
+          "name": "codex-code-mode-host-x86_64-unknown-linux-musl.sigstore",
+          "sha256": "cfa853264bacfb7eba391954d1177098c553bccae7edecded1327174674de911",
+          "signed_sha256": "9bfdaf2e6b076332cef23bc463e7546688400a5cb2ea9ccce45d31c0be907012",
+          "size": 8509,
+          "transparency_log": "rekor.sigstore.dev",
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-code-mode-host-x86_64-unknown-linux-musl.sigstore"
+        },
+        "size": 23152280,
+        "url": "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-code-mode-host-x86_64-unknown-linux-musl.tar.gz"
       }
     }
   },
   "release": {
     "channel": "stable",
-    "commit": "def35dcf1e9d26e96d542cbe87d9db15d088cb6b",
-    "id": 487135826,
-    "published_at": "2026-12-17T22:51:58Z",
-    "tag": "rust-v0.179.0",
-    "url": "https://github.com/openai/codex/releases/tag/rust-v0.179.0",
-    "version": "0.179.0"
+    "commit": "cc8ab2ea5654c15673ca3095fee461c88429a0c3",
+    "id": 493867928,
+    "published_at": "2026-12-23T01:47:07Z",
+    "tag": "rust-v0.180.0",
+    "url": "https://github.com/openai/codex/releases/tag/rust-v0.180.0",
+    "version": "0.180.0"
   },
   "repository": "openai/codex",
   "schema_version": 1,
   "sigstore": {
-    "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.179.0",
+    "identity": "https://github.com/openai/codex/.github/workflows/rust-release.yml@refs/tags/rust-v0.180.0",
     "issuer": "https://token.actions.githubusercontent.com",
     "transparency_log": "rekor.sigstore.dev"
   }
