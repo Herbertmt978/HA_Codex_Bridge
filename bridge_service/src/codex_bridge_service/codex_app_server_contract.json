@@ -9,6 +9,7 @@
     "account/login/cancel",
     "account/login/start",
     "account/logout",
+    "account/organizationMessages/dismiss",
     "account/rateLimitResetCredit/consume",
     "account/rateLimits/read",
     "account/read",
@@ -114,9 +115,9 @@
     "windowsSandbox/readiness",
     "windowsSandbox/setupStart"
   ],
-  "codexVersion": "codex-cli 0.179.0",
+  "codexVersion": "codex-cli 0.180.0",
   "contractVersion": 1,
-  "schemaBundleSha256": "6720866d55491605dd8f38e6bbbf136b8673b2fbaa957b0af622130bf17b3b31",
+  "schemaBundleSha256": "95ae509d8e43d2e8b4db654e621f5b21d87b502360306eb25bbf5da0dd8b2ed2",
   "serverNotifications": [
     "account/gatewayOAuth/changed",
     "account/login/completed",
@@ -219,6 +220,6 @@
     "item/tool/requestUserInput",
     "mcpServer/elicitation/request"
   ],
-  "stableSchemaSha256": "5871a9548eb3b70c000c8341bcd123a2ff10357a20b632accadd9a016ffd9928",
-  "v2SchemaSha256": "975b8708f367b3dd6c00186d14c8a0c6c7d36b537137f0a064c853bc837a602d"
+  "stableSchemaSha256": "5150069029ea33a03f147c229735e4017093b04f80685cdf70b5f543d4dca31c",
+  "v2SchemaSha256": "15def685e1d44ed3d39212a2193ca206a513337ef5d85e195a4f6a7fecc9d70c"
 }
