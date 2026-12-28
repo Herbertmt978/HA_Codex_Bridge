@@ -111,7 +111,7 @@ dependency versions change. Independent scoped source review found no blocker.
 The corrected candidate requires fresh full Integration, static and validator
 checks. Unaffected Bridge, frontend and App gates may be carried only after
 exact canonical input equivalence is recorded. Parent owns publication and
-managed HA-DEV acceptance; no native or phone actions occurred in this follow-up.
+managed development HAOS acceptance; no native or phone actions occurred in this follow-up.
 
 ## Native queued history projection — 27 September 2026
 
