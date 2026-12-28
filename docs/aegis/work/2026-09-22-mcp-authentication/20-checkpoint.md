@@ -7,10 +7,10 @@ routes, capability negotiation, masked create/replace/remove controls and
 documentation. Existing registry version 1 is read in place; mutations write
 version 2. Static credentials never enter native Codex configuration.
 
-Frontend, Linux Integration and Bridge checks pass. Native HAOS-DEV fixtures
+Frontend, Linux Integration and Bridge checks pass. Native development HAOS fixtures
 pass bearer/header authentication, rejection, rotation, restart and removal.
 The final candidate image and complete App credential API checks also pass.
-Task containers, volumes and transfer archives are removed; DEV103 and CT105
+Task containers, volumes and transfer archives are removed; the development and worker guests
 are restored stopped. Detailed results are in [the evidence record](90-evidence.md).
 
 ## Release preparation

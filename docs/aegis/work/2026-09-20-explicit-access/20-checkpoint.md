@@ -30,7 +30,7 @@ after revocation now pass. No host grant remains enabled.
 
 ## Resources and cleanup
 
-This task owns final graceful shutdown of HAOS-DEV VM103 and Linux worker CT105,
+This task owns final graceful shutdown of the development HAOS guest and Linux worker,
 both initially stopped. DEV has a rollback snapshot and retains three HA backups.
 The original normal Bridge App 1.0.6 is stopped with auto-update paused while a
 private 1.1.0 candidate uses its DEV data. The companion is installed on DEV only.
@@ -38,6 +38,5 @@ Restore normal DEV service and settings, remove all host test records/grants,
 uninstall the companion, remove the owned candidate/profile/file server and
 return both guests to stopped after testing. Preserve unrelated services.
 
-The canonical home map has concurrent updates: re-read its latest version before
-recording this work. No GitHub action has yet published this feature. Finish local
+No GitHub action has yet published this feature. Finish local
 checks and native acceptance before pushing; obey the standing posting intervals.

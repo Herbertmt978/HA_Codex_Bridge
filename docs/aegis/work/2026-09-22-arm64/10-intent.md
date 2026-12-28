@@ -1,7 +1,7 @@
 # ARM64 App development
 
 The owner requested issue #111, PLATFORM-01, and authorised this workstation,
-the simulator or an isolated Proxmox guest for hardware checks. Production HA
+a separate test machine or an isolated guest for hardware checks. Production HA
 is outside this development task. Publication is a later decision.
 
 Baseline: issue #111, its planned-release document, AGENTS.md, CONTEXT.md,

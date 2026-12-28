@@ -13,7 +13,7 @@ from codex_bridge_service.host_access_contract import (
 
 def identity(**changes):
     return HostIdentity.model_validate({
-        "machine_fingerprint": "d" * 64, "companion_id": "a" * 32, "hostname": "haos-dev", "os_version": "18.3",
+        "machine_fingerprint": "d" * 64, "companion_id": "a" * 32, "hostname": "example-haos", "os_version": "18.3",
         **changes,
     })
 
@@ -26,7 +26,7 @@ def test_disclosure_does_not_promise_credential_or_network_isolation():
         "model provider", "household automations", "cannot undo", "continues",
     ):
         assert expected in words
-    assert disclosure["hostname"] == "haos-dev"
+    assert disclosure["hostname"] == "example-haos"
     assert disclosure["execution_user"] == "root"
     assert "while I am absent" in disclosure["scheduled_acknowledgement"]
 

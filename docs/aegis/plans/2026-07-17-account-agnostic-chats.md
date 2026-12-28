@@ -215,7 +215,7 @@ point.
 Run `npm run lint`, `npm run test:unit`, `npm run build`, Ruff, the full Bridge
 pytest suite, release sync/lock checks, protected GitHub CI, signed image/SBOM/
 provenance checks, then install Integration first/restart and install App on
-`192.168.50.20`. In the existing `Test` chat, send the bounded prompt
+the test instance. In the existing `Test` chat, send the bounded prompt
 `Reply with exactly: 0.8.11 account-switch acceptance complete.` and require a
 successful response under the currently connected account.
 

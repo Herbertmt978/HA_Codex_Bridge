@@ -24,7 +24,7 @@ The exact HTTP-surface inventory now asserts admin protection for the new route.
 
 ## Native behaviour
 
-Disposable containers on HAOS-DEV used the candidate image, fresh private volumes
+Disposable containers on development HAOS used the candidate image, fresh private volumes
 and the existing AppArmor profile. Native Codex discovered a fixture tool and
 called it with bearer authentication and with an API-key header. Both modes
 rejected incorrect credentials, accepted replacement/rotation, survived restart,
@@ -40,7 +40,7 @@ no cancellation traceback.
 
 All task containers and volumes were removed from DEV, along with both temporary
 images and the transfer archive. DEV retained installed App/Integration 1.1.2,
-three backups and 6.3 GiB free. DEV103 and CT105 were restored stopped. Local
+three backups and 6.3 GiB free. The development and worker guests were restored stopped. Local
 Docker was already running and remains running; its task test containers and
 transfer server were removed/stopped. Source, logs and the local candidate image
 remain available for the later release workflow.
@@ -83,7 +83,7 @@ The paired candidate reran all 390 frontend, 41 browser, 351 Integration and
 1,967 Bridge tests successfully, plus eight root restore and ten Windows updater
 checks. HACS, hassfest, reverse-proxy fixtures and the rebuilt image passed.
 That exact candidate passed native credential lifecycle and complete App startup
-checks on HAOS-DEV. No production deployment was performed.
+checks on development HAOS. No production deployment was performed.
 
 Publication requires final PR CI, signed image/provenance verification and a
 published-image native check. Those results are recorded by the release workflow
@@ -100,4 +100,4 @@ rejecting unapproved destinations. CONTEXT.md now matches the paired release.
 All 390 frontend, 41 browser, 351 Integration and 1,975 Bridge tests pass, with
 27 platform skips and eight root restore checks. Ruff, compilation, release
 projection and Codex lock checks pass. The corrected amd64 image builds and its
-native bearer/header lifecycle checks pass on HAOS-DEV using synthetic secrets.
+native bearer/header lifecycle checks pass on development HAOS using synthetic secrets.

@@ -88,7 +88,7 @@ def test_resolution_accepts_only_a_small_set_of_public_stream_endpoints() -> Non
     [
         "127.0.0.1",
         "10.0.0.1",
-        "192.168.50.20",
+        "192.168.1.20",
         "169.254.169.254",
         "100.64.0.1",
         "224.0.0.1",

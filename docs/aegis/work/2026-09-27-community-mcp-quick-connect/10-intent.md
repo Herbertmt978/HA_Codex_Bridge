@@ -8,7 +8,7 @@ The clean existing question-notification checkout was reusable after its changes
 
 ## Baseline and design
 
-Read repository AGENTS.md, CONTEXT.md, docs/home-assistant-mcp.md, native shortcut HTTP/runtime/UI, Bridge MCP manager/relay/routes, personal home/tool/credential guidance and canonical map. Community v8.5.0 upstream startup persists its secret path into Supervisor options and listens on port 9583. Its internal Supervisor token is not client authentication. The companion `ha_mcp_tools` domain alone is insufficient server evidence. Parent supplied a narrow started-App inventory; installed endpoint reachability and effective permissions remain unqualified.
+Read repository AGENTS.md, CONTEXT.md, docs/home-assistant-mcp.md, native shortcut HTTP/runtime/UI, Bridge MCP manager/relay/routes and the applicable credential guidance. Community v8.5.0 upstream startup persists its secret path into Supervisor options and listens on port 9583. Its internal Supervisor token is not client authentication. The companion `ha_mcp_tools` domain alone is insufficient server evidence. Parent supplied a narrow started-App inventory; installed endpoint reachability and effective permissions remain unqualified.
 
 Discovery selects exactly one recognised community App, verifies its metadata and started state, reads the secret path only server-side and derives a private HA host endpoint when host-networked. Do not trust the reported Docker bridge IP in that case; never use localhost from the Bridge container. Missing/ambiguous/unsupported metadata or auth fails with a fixed actionable state. No logs, filesystem credential reads or LAN scans.
 

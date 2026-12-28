@@ -1,7 +1,7 @@
 # ADR 0009: Isolated stdio MCP workers
 
 **Status:** Accepted for the MCP-03 implementation, 25 September 2026. The
-security review and native HAOS-DEV isolation, discovery and tool-call checks
+security review and native development HAOS isolation, discovery and tool-call checks
 support this bounded first release. The App option remains off by default and
 new connections require package review and tool selection.
 
@@ -18,7 +18,7 @@ reviewed execution and transport boundary.
 The App already demonstrates a separate, attested Bubblewrap/AppArmor browser
 worker on amd64 HAOS without added container capabilities. Its profile and proof
 are browser-specific and must not be reused as evidence for an MCP worker.
-HAOS-DEV currently has 2 vCPUs and 2 GiB RAM; Node is not packaged in the App.
+Development HAOS currently has 2 vCPUs and 2 GiB RAM; Node is not packaged in the App.
 
 ## Decision
 
@@ -125,7 +125,7 @@ an intermediate implementation, not completion of issue #99.
 
 ## Acceptance before any release or issue closure
 
-1. On HAOS-DEV, use the candidate App's actual AppArmor policy and pinned Codex
+1. On development HAOS, use the candidate App's actual AppArmor policy and pinned Codex
    runtime. A real packaged stdio server must initialise, discover tools and
    complete allowed tool calls through the Bridge adapter. Blocked tools,
    newly discovered tools and scheduled work must obey the same selection.

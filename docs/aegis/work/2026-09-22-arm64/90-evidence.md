@@ -15,7 +15,7 @@ reviewed before changes. The original checkout's unrelated work was preserved.
 | Full Linux Bridge suite | 1,983 passed, 27 skipped; two dependency deprecation warnings. Skips are not evidence of native ARM64 acceptance. |
 | Root restoration | Eight passed separately as root. |
 | Static checks | Ruff, release synchronisation, actionlint, zizmor and diff whitespace checks passed; existing zizmor exclusions retained. |
-| Native amd64 HAOS-DEV | Candidate started under the existing AppArmor profile, produced valid sandbox proof, reported amd64, required sign-in and rejected missing credentials. Authenticated status/thread/project routes and synthetic MCP credential create/replace/remove passed, including write-only responses and no-store. |
+| Native amd64 development HAOS | Candidate started under the existing AppArmor profile, produced valid sandbox proof, reported amd64, required sign-in and rejected missing credentials. Authenticated status/thread/project routes and synthetic MCP credential create/replace/remove passed, including write-only responses and no-store. |
 
 Local logs and executable probe scripts are retained outside Git at
 `D:/CodexWork/ha-bridge-arm64-evidence-20260922`. Initial probe harness imports

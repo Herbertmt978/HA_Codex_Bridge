@@ -50,7 +50,7 @@ or mark its proof successful merely to make an emulated chat run.
 ## Native acceptance before release
 
 On 22 September 2026, both image builds passed, along with ARM64 emulated
-executable/import checks and amd64 startup/sandbox/MCP checks on HAOS-DEV.
+executable/import checks and amd64 startup/sandbox/MCP checks on development HAOS.
 There is currently no native ARM64 test device available. These results qualify
 the build preparation only; the following acceptance work remains outstanding.
 

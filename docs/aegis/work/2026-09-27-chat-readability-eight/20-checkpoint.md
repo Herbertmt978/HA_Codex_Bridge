@@ -2,7 +2,7 @@
 
 Ownership accepted and clean Herb/chat-readability-eight-20260927 created from fetched main1.12.0. All eight target issues remain open; full current bodies/comments are saved in the task evidence directory. Three bounded read-only Luna discovery slices are active. Root owns shared panel integration, default-selection/design fixes and release coordination. No source implementation or native/public mutation yet.
 
-Storage guard passed; sessions25.42GiB, C/D space ample and D fixed. Docker was idle. Initial VM103 running, CT105 stopped and production unchanged are retained from handover; fresh live verification is required before any consequential native action. Unanswered MCP/phone decisions remain separate.
+Storage guard passed; sessions25.42GiB, C/D space ample and D fixed. Docker was idle. The initial test host power states and unchanged production are retained from handover; fresh live verification is required before any consequential native action. Unanswered MCP/phone decisions remain separate.
 
 Resume: read intent, this checkpoint, delivery-state.json and completed discovery reports. Next inspect selection bootstrap/archive/delete/project fallback, current control styling scope and Markdown fallback, implement bounded regressions, then integrate complete issue slices. Required gates and publication/native checks remain outstanding.
 

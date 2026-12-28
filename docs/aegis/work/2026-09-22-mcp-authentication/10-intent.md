@@ -17,5 +17,5 @@ Public OAuth and existing local consent remain.
 Success requires synthetic-credential tests for valid/invalid input, private
 storage, rotation/removal across restart, destination confinement, administrator
 and older-App rejection, and accessible desktop/mobile controls. Native Codex
-must discover and call a tool through both modes on HAOS-DEV. Production
+must discover and call a tool through both modes on development HAOS. Production
 credentials, stdio, interactive elicitation and a new OpenAI login are out of scope.

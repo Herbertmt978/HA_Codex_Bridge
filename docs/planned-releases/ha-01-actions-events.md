@@ -39,7 +39,7 @@ or allow an ordinary HA user to bypass administrator controls.
 The implementation and permission contract are documented in
 [Home Assistant task actions](../home-assistant-task-actions.md).
 
-Native HAOS-DEV smoke checks exercised start, continue and get against a
+Native development HAOS smoke checks exercised start, continue and get against a
 disposable chat, plus cancellation and an idempotent retry. The paired 1.7.3
 App and Integration are installed on DEV and production. Unattended automation
 access remains disabled by default. Native restart, negative-path, event-payload

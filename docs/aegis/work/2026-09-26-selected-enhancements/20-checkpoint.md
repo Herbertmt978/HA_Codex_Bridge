@@ -10,7 +10,7 @@ Windows Bridge qualification reached 651 passing tests and 129 skips before the 
 
 Independent parent probes confirm the Plan permission boundary and the Git reference-order, state-drift, large-patch and repository-helper defences. The merge-commit list and patch now consistently compare the selected commit with its first parent; root commits compare with the empty tree. Flat and nested reference ordering regressions pass. The final Git module passes 13 tests with one POSIX-only skip on Windows. The private index now preserves its source timestamp, correcting same-size edit detection; timestamp drift is rejected. Git metadata enumeration and copying are bounded and ordered; no-follow alternates checks refuse unsupported shared object stores. The App now includes and verifies the Git executable required by this feature.
 
-Parent owns final independent review, full Linux Bridge and Integration suites, root restore check, App image and native DEV acceptance, publication and rollout. The prior release chat has released CT105 and HAOS-DEV. Parent started initially stopped CT105 and owns restoring it to stopped; HAOS-DEV was initially running and remains running. This delivery chat has not used either host or changed resource power state.
+Parent owns final independent review, full Linux Bridge and Integration suites, root restore check, App image and native DEV acceptance, publication and rollout. The test hosts are free for this work, and the parent restores them to their original power state afterwards. This delivery chat has not used a test host or changed its power state.
 
 Parent Linux Integration qualification reported 478 passes and five omitted-mode forwarding failures. Runtime and fallback calls now omit absent new mode fields; the corrected candidate passed all 483 Linux Integration tests. The repeated binary-path failure is corrected at the index snapshot owner, with deterministic coverage and three passing original-case repetitions.
 
@@ -37,8 +37,8 @@ patch release qualification and resumed native Plan/queue acceptance remain open
 
 Parent owns publication and DEV qualification. Production stays at 1.9.2 with
 automatic App updates paused until separate rollout approval. Existing owned DEV
-fixtures and the stale Git token are retained for patch verification. VM 103
-remains running as found; CT105 has been restored stopped. Disposable test output
+fixtures and the stale Git token are retained for patch verification. The test
+hosts are back in their original power state. Disposable test output
 and live receipts remain under `D:/CodexTemp/bridge-enhancements-20260926`.
 
 ## Combined Assist and native corrections — 27 September 2026
