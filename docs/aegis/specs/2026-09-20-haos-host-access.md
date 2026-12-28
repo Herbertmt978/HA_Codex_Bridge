@@ -78,7 +78,7 @@ execute after restart. Shutdown attempts to terminate only tracked command
 groups, and interrupted Bridge runs cannot regain authority on restart. No
 arbitrary container, host process or existing HA service is swept by cleanup.
 
-Anthony requires installation and native testing on HAOS-DEV only. Production
+Anthony requires installation and native testing on development HAOS only. Production
 must not receive the companion or an enabled host grant. The UI must explain
 the privileges when the option is chosen. If the App is installed and ready,
 show the warning and enable action directly. Show the installation link only
@@ -104,7 +104,7 @@ Test authentication, host identity and capability negotiation; unchanged normal
 App privileges; missing/stale/revoked grant denial; selected-mode run admission;
 thread/turn/generation/call correlation; schedule acknowledgement and unattended
 failure; bounded output/time; cancellation; restart cleanup; UI keyboard/mobile
-behaviour; and an actual isolated HAOS-DEV host command that reads host identity,
+behaviour; and an actual isolated development HAOS host command that reads host identity,
 creates and removes a task-owned probe file, and leaves original services intact.
 Never use production household controls as a test fixture. Complete normal local,
 PR, signed-image and target acceptance checks before release claims.

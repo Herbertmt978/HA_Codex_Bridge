@@ -384,7 +384,7 @@ for (const width of [390, 1280]) {
             ["Risk to your home", "Incorrect instructions or malicious content encountered during work could delete data, expose credentials or interrupt household automations."],
             ["Stopping and revoking access", "Stop or revoke blocks further Bridge requests and attempts to stop tracked commands. It cannot undo completed changes. Root commands can change these controls or start work that continues afterwards."],
           ].map(([title, description]) => ({ title, description })),
-          disclosure: { scope_revision: "a".repeat(64), hostname: "HAOS-DEV", os_version: "18.3" },
+          disclosure: { scope_revision: "a".repeat(64), hostname: "example-haos", os_version: "18.3" },
         };
         element._callWS = async (method, args) => method === "host_access" ? status : method === "enable_host_access" ? { ...status, enabled: true, grant_id: "b".repeat(32) } : original(method, args);
         element._showThreadForm = true;

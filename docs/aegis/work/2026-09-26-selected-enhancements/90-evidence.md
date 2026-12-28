@@ -28,7 +28,7 @@ Parent owns the final independent review, full Linux suites, root restore gate, 
 
 ## Completion and follow-up
 
-Keep the final source and generated panel committed together. Record exact verification identifiers only in the machine-readable handoff receipt. No publishing or host power changes were performed by this delivery chat. Parent owns returning initially stopped CT105 to stopped; HAOS-DEV remains in its initially running state.
+Keep the final source and generated panel committed together. Record exact verification identifiers only in the machine-readable handoff receipt. No publishing or host power changes were performed by this delivery chat. Parent owns returning the test hosts to their original power state.
 
 ## Qualification corrections
 

@@ -28,6 +28,6 @@ unrelated work in the primary checkout. Private operational evidence remains
 outside this public repository.
 
 Use synthetic local MCP fixtures, local container/browser tests, a Linux worker
-for full suites and disposable candidate containers on HAOS-DEV. Preserve the
+for full suites and disposable candidate containers on development HAOS. Preserve the
 resources' original power states. No native ARM64 device is available and
 issue #111 remains open.

@@ -22,9 +22,9 @@ operation requires an unanswered approval.
 Verify the permitted operations and nearby denials, stale or missing consent,
 changed environment configuration, revocation, cancellation, bounded resource
 use and restart recovery. Test compatibility with older Apps and Integrations,
-keyboard and mobile access to the warning, and native HAOS-DEV behaviour before
+keyboard and mobile access to the warning, and native development HAOS behaviour before
 release. Anthony explicitly limited installation and testing of the extra App
-to HAOS-DEV. Do not install it or enable host access on production HA: this
+to development HAOS. Do not install it or enable host access on production HA: this
 feature is being developed for other users.
 
 Selecting host full access in the Bridge UI must show the warning. An installed,
@@ -60,7 +60,7 @@ command. Seeing a Proxmox integration alone does not imply a VM shell.
 
 The task branch is Herb/explicit-access-environments, based on published 1.0.6.
 Production remains on verified 1.0.6. No live broader permission is enabled.
-DEV103 is currently shared with HA Growatt qualification; coordinate before
+The development instance is currently shared with HA Growatt qualification; coordinate before
 native changes. Temporary build output belongs on fixed D:, and local Docker
 must not be started or restarted by Codex. Local HA backup retention is three,
 including automatic, manual and update backups, after any temporary task excess

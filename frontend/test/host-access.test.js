@@ -7,7 +7,7 @@ import { buildAutomationPayload } from "../src/scheduled-tasks.js";
 const status = (enabled = false) => ({
   state: "ready", enabled, grant_id: enabled ? "a".repeat(32) : null,
   warnings: [{ title: "Files and credentials", description: "Root can read, change or delete HA files, backups and credentials." }, { title: "Network", description: "Internet and local network access." }],
-  disclosure: { scope_revision: "b".repeat(64), hostname: "ha-dev", os_version: "18.3", acknowledgement: "I understand the root access warning.", scheduled_acknowledgement: "I allow unattended host access." },
+  disclosure: { scope_revision: "b".repeat(64), hostname: "example-haos", os_version: "18.3", acknowledgement: "I understand the root access warning.", scheduled_acknowledgement: "I allow unattended host access." },
 });
 
 describe("explicit HAOS host access", () => {
@@ -23,7 +23,7 @@ describe("explicit HAOS host access", () => {
 
   it("shows the warning and enable action directly when installed, without installation instructions", () => {
     const dialog = renderHostAccessDialog(document, { status: status(), context: "new-chat" });
-    expect(dialog.textContent).toContain("ha-dev");
+    expect(dialog.textContent).toContain("example-haos");
     expect(dialog.querySelector("a")).toBeNull();
     expect(dialog.querySelector("#host-access-acknowledged").checked).toBe(false);
     expect(dialog.querySelector("#confirm-host-access").disabled).toBe(true);

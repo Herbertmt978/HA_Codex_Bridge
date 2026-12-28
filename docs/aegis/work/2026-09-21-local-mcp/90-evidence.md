@@ -25,7 +25,7 @@ repository's Linux Integration and Bridge pytest suites,
 
 ## Native HAOS checks
 
-Disposable containers on HAOS-DEV used the built candidate with the existing
+Disposable containers on development HAOS used the built candidate with the existing
 AppArmor profile and fresh private volumes. No production credentials were copied.
 The complete App startup attested the tool sandbox, advertised `mcp_local_v1`,
 served authenticated routes and rejected missing credentials. With no account
@@ -38,7 +38,7 @@ confirmed that bootstrap sent no MCP requests before validation. Turning local
 access off removed the native binding. With MCP disabled, stale local HTTP and
 stdio entries neither connected nor executed and were removed from saved config.
 
-The candidate Integration was also installed on HAOS-DEV. Core configuration
+The candidate Integration was also installed on development HAOS. Core configuration
 validation and restart passed; Home Assistant served the exact candidate panel
 and no Integration errors appeared in the restart log. Its existing 1.1.2 files
 were retained for restoration after the test.

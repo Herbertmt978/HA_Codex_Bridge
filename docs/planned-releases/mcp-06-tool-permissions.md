@@ -46,7 +46,7 @@ durable marker pauses all MCP connections during startup if that read is ever
 interrupted. Paused or unavailable servers cannot have their selection edited
 until discovery succeeds.
 
-The released 1.7.3 App on HAOS-DEV, with Codex 0.157.0, discovered a disposable
+The released 1.7.3 App on development HAOS, with Codex 0.157.0, discovered a disposable
 streamable-HTTP server. The new connection started with an empty allow-list.
 After selecting one tool, an actual native call to it succeeded; a call to the
 blocked tool was rejected without reaching the server. The choice survived an

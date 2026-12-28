@@ -80,7 +80,7 @@ remote URL or browser profile. Published artifacts follow chat retention rules.
 - Build the actual App context. The Dockerfile checks the exact Chromium APK
   checksum; the verified asset lock supplies Bubblewrap, Codex and its code-mode
   host. The host is required for dynamic tool calls through the app server.
-- On HAOS-DEV, run root browser attestation with the App's production AppArmor
+- On development HAOS, run root browser attestation with the App's production AppArmor
   policy. Confirm the renderer sandbox and every negative check, not just a
   successful page load.
 - Run `scripts/check_browser_worker.py` inside the candidate as `codexbridge`

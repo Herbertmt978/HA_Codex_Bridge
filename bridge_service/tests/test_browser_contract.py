@@ -59,7 +59,7 @@ def test_dynamic_tool_namespace_exposes_only_high_level_actions() -> None:
     [
         "http://127.0.0.1:8123/",
         "http://[::1]/",
-        "http://192.168.50.20/",
+        "http://192.168.1.20/",
         "http://10.0.0.1/",
         "http://169.254.169.254/",
         "http://100.64.0.1/",

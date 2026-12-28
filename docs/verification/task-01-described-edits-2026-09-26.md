@@ -57,7 +57,7 @@ containers were removed. The Windows updater module passed its 10 cases.
 The PC reboot interrupted the initial full Linux run; its partial result is
 excluded. Git connectivity and the saved source passed recovery checks. D: is
 healthy; Windows still reports the previously recorded C: repair warning.
-The remaining checks moved to the approved Proxmox worker, started from stopped.
+The remaining checks moved to the local Linux worker, started from stopped.
 Its isolated, pinned test environment passed 2,213 Bridge tests with 27 skips,
 eight root restore checks and all 418 Integration tests. The runner's temporary
 directory and detached interrupt handling were corrected without product changes.

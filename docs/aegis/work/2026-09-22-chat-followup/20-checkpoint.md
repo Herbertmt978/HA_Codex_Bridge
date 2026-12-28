@@ -33,7 +33,7 @@ unit suite and build were rerun after it.
 
 Resumed for 1.5.0 publication: App, Integration and panel are 1.5.0; Bridge is
 0.12.0 with the unchanged Codex 0.155.1 lock. Both development image builds pass.
-The native amd64 candidate starts with the existing sandbox on HAOS-DEV, runs a
+The native amd64 candidate starts with the existing sandbox on development HAOS, runs a
 confined command and validates command/image metadata against the pinned schema.
 No paid model turn was exercised. The event-store restart regression also passes.
 
@@ -48,7 +48,7 @@ Remaining: commit release metadata, publish the PR, inspect final CI/reviews,
 merge and verify the signed published image, provenance, SBOM, Integration
 archive and DEV acceptance. Observe the user's GitHub action intervals.
 
-Production and DEV installations were not changed. CT105 and DEV103 were both
+Production and DEV installations were not changed. The development and worker guests were both
 stopped when this continuation began; both were started for verification and
 must be restored afterwards. Native tests use disposable containers/volumes.
 Three existing DEV backups are retained; no new backups were created.

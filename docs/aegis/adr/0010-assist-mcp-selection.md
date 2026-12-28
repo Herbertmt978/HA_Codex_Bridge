@@ -75,4 +75,4 @@ identity verification. Configured instructions are plain text, not templates.
 
 No production grant, actual home device action or physical voice result follows
 from the local implementation or synthetic native runtime evidence. Release
-gates and managed HA-DEV acceptance remain separate requirements.
+gates and managed development HAOS acceptance remain separate requirements.

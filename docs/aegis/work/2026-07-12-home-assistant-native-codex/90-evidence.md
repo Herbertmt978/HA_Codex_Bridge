@@ -493,7 +493,7 @@ remain unchanged historical records.
 ## 0.7.5 published release and bounded target-HA evidence
 
 App, Integration, and panel `0.7.5`, Bridge `0.6.3`, and Codex `0.144.5` were
-installed and running on target Home Assistant `192.168.50.20` on 2026-07-16.
+installed and running on the target Home Assistant instance on 2026-07-16.
 App publication run `29511116947` produced immutable digest
 `sha256:6214ab4fa471f3356460c1c392e582981cd1b80ad2fc2173ddb925aaba6336d0`
 with attestation `35670902`.
@@ -566,7 +566,7 @@ accompanies the
 | Responsive and accessible behavior | Mobile activity details expand inside the viewport; compact-desktop Activity uses a focus-contained drawer; keyboard tabs, disclosures, touch targets, reduced motion, and one-to-one tab/panel semantics are retained. Exact 880/881/1120/1121 boundaries are covered. |
 | Local frontend verification | ESLint passed, 294/294 unit tests passed, the generated bundle rebuilt, and 17/17 Playwright flows passed including hostile-content containment, PDF preview, auth, approvals, retries, compact-width geometry, exact responsive boundaries, mobile bounds, and axe checks. |
 | Local Bridge verification | The complete Bridge matrix passed with 1267 tests and 200 platform-gated skips. Focused recovery coverage proves missing-checkpoint cleanup, exact re-projection of a genuinely owned nonterminal run, and startup isolation from an unrelated malformed thread record. Ruff and diff checks also passed. |
-| Target versions and retained state | On Home Assistant `192.168.50.20`, App and Integration `0.8.3` reported Bridge `0.7.2` and Codex `0.144.5`; ChatGPT Pro, projects, and chat history remained present. |
+| Target versions and retained state | On the target Home Assistant instance, App and Integration `0.8.3` reported Bridge `0.7.2` and Codex `0.144.5`; ChatGPT Pro, projects, and chat history remained present. |
 | Recovered stale run | The old `0.8.0 PDF acceptance` thread recovered from the false **Working / Preparing a response / Stop / steer** state to a truthful ready/Run completed state. |
 | Normal prompt and catalogue | A fresh GPT-5.6-Sol prompt completed. Sol, Terra, and Luna plus advertised Max/Ultra reasoning levels were visible. The compact composer rendered five-hour usage as `Off` and showed the weekly window. |
 | Native web search | The Malta weather prompt exposed `Searching the web` and `Using web search` before returning live conditions. Shell networking remained disabled. |

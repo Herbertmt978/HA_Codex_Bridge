@@ -36,7 +36,7 @@ Then verify signed release images, SBOM/provenance and published native behaviou
 MCP-06 is next only if account usage permits. Never redeem reset credits without
 explicit per-credit authorisation.
 
-DEV VM103 and Linux worker CT105 were originally stopped and are currently
+The development HAOS guest and Linux worker were originally stopped and are currently
 running for this task. Restore their original state after checking for other
 active users/tasks. Disposable fixtures from this task were removed to preserve
 the worker's disk reserve; source and logs were retained. No backups were added.

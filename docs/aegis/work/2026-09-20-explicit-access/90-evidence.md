@@ -25,7 +25,7 @@ candidate for issue #91. Production has not received the Host Access App.
 
 ## Native DEV qualification
 
-- HAOS-DEV has a new rollback snapshot. Its existing three HA backups remain.
+- Development HAOS has a new rollback snapshot. Its existing three HA backups remain.
 - Candidate Integration 1.1.0 passes the HA configuration check and restarts.
 - The separate companion installs through Supervisor with no public ports.
 - Native testing found missing namespace capabilities and rejection of HAOS

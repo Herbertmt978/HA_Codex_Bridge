@@ -1,6 +1,6 @@
 # Chat context menu frontend checks — 26 September 2026
 
-This is local frontend evidence for an unreleased change. Managed HA-DEV,
+This is local frontend evidence for an unreleased change. Managed development HAOS,
 provider, release and production acceptance remain separate.
 
 The shared menu owner handles right-click, sidebar ellipsis and the header.
