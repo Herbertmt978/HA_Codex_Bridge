@@ -1,7 +1,7 @@
 # Codex Bridge brand assets
 
 The SVG files are the editable sources for the Codex Bridge identity. The PNG
-exports are generated snapshots for Home Assistant, HACS, and the GitHub
+exports are generated snapshots for Home Assistant, its Marketplace, and the GitHub
 social-preview setting. The README uses the SVG directly to stay sharp at any
 display size.
 

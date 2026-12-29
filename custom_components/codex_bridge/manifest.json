@@ -4,10 +4,18 @@
   "after_dependencies": [
     "hassio"
   ],
+  "categories": [
+    "ai_voice.ai_models",
+    "ai_voice.voice_assistants"
+  ],
   "codeowners": [
     "@Herbertmt978"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud",
+    "network"
+  ],
   "dependencies": [
     "conversation",
     "http",

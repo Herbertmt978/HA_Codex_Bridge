@@ -70,7 +70,6 @@ async def async_get_config_entry_diagnostics(
     options = entry.options
     notifications = runtime.question_notification_settings
     mcp_servers = assist_mcp_selection(options.get(CONF_ASSIST_MCP_SERVERS, []))
-    device = runtime.device_info or {}
 
     status = None
     if runtime.entity_coordinator is not None and runtime.entity_coordinator.data:
@@ -135,7 +134,7 @@ async def async_get_config_entry_diagnostics(
         },
         "bridge": {
             "api_version": runtime.api_version,
-            "software_version": device.get("sw_version"),
+            "software_version": runtime.software_version,
             "capabilities": sorted(runtime.capabilities),
         },
         "event_stream": (

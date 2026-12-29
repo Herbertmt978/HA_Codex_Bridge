@@ -28,7 +28,7 @@ works only in an explicitly granted workspace.
 
 The current paired release is App, Integration and panel `1.13.25` (`amd64`),
 Bridge `0.20.1` and Codex `0.166.0`. Update both the Supervisor App and the
-HACS Integration, then restart Home Assistant and refresh the panel. App-only
+Integration, then restart Home Assistant and refresh the panel. App-only
 fixes may use a different App version when they do not change the negotiated
 API or panel. See the [changelog](codex_bridge_app/CHANGELOG.md) for the
 behaviour included in each release.

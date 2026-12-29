@@ -343,7 +343,6 @@ class CodexBridgeConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self._hassio_discovery = discovery
         self._hassio_title = title
         self._hassio_error = error
-        self._set_confirm_only()
         return await self.async_step_hassio_confirm()
 
     async def _async_host_discovery(self, info: HassioServiceInfo) -> config_entries.ConfigFlowResult:

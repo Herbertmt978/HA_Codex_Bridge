@@ -1,7 +1,7 @@
 # Codex Bridge App
 
 This App runs Codex and the private Bridge service for the Codex Bridge panel
-in Home Assistant. Install the [HACS Integration](../docs/installation.md) as
+in Home Assistant. Install the [Marketplace Integration](../docs/installation.md) as
 well; the App itself does not have a browser interface.
 
 ## Status
@@ -17,7 +17,7 @@ for available versions.
 
 Add this repository to **Settings → Apps → App store → Repositories**, then
 install and start **Codex Bridge**. Confirm its discovery under **Settings →
-Devices & services** after the HACS Integration is installed. Supervisor
+Devices & services** after the Integration is installed. Supervisor
 supplies the private connection; no address, port or token needs copying.
 
 Follow the [installation guide](../docs/installation.md) for the full sequence.
@@ -49,7 +49,7 @@ restart only if you intend to connect a trusted HTTPS server. Read
 
 ## Updates and recovery
 
-The App store updates the runtime; HACS updates the Integration and panel.
+The App store updates the runtime; the Marketplace updates the Integration and panel.
 Make a [cold backup](../docs/backup-restore.md) before an App update, then
 follow the [update instructions](../docs/installation.md#update-an-existing-installation).
 The published image is signed and immutable. Arbitrary image rollback is not

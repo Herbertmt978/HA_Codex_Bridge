@@ -162,8 +162,8 @@ to the App or Bridge.
 - Share currently copies an authenticated Home Assistant chat link. Public
   snapshots remain planned and need a separate publication/privacy design.
 
-- Keep **Integration** and **App** distinct. HACS installs the Integration;
-  Supervisor installs the App from this repository.
+- Keep **Integration** and **App** distinct. The Marketplace (HACS before Home
+  Assistant 2026.11) installs the Integration; Supervisor installs the App from this repository.
 - ChatGPT device login and Home Assistant login are separate. Use the exact UI
   labels **Sign in with ChatGPT**, **Cancel**, and **Sign out**. Cancellation is
   only for an in-progress sign-in; sign-out removes an established session.

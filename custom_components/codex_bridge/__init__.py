@@ -38,7 +38,7 @@ from .account_allowance_coordinator import (
     async_delete_reauthentication_issues,
 )
 from .event_broker import EventBroker
-from .entity import bridge_device_info
+from .entity import async_register_bridge_device, bridge_device_info
 from .entity_coordinator import BridgeEntityCoordinator
 from .automation_scheduler import AutomationScheduler
 from .automation_notifications import AutomationNotificationCoordinator
@@ -158,22 +158,26 @@ async def async_setup_entry(hass: HomeAssistant, entry: CodexBridgeConfigEntry) 
             capabilities=tuple(getattr(ready, "capabilities", ())),
         ),
     )
-    device_info = bridge_device_info(
-        hass, entry, runtime, sw_version=_ready_version(ready)
+    runtime.software_version = _ready_version(ready)
+    runtime.device_info = bridge_device_info(
+        hass, entry, runtime, sw_version=runtime.software_version
     )
-    runtime.device_info = device_info
     # Saved-account devices are shown under this device, so register it first.
-    runtime.device_id = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, **device_info
+    runtime.device_id = async_register_bridge_device(
+        hass, entry, runtime.device_info
     ).id
 
     @callback
     def sync_software_version(refreshed: object) -> None:
         # An App update reconnects without reloading this entry.
         version = _ready_version(refreshed)
-        if version == device_info.get("sw_version") or runtime.device_id is None:
+        if version == runtime.software_version or runtime.device_id is None:
             return
-        device_info["sw_version"] = version
+        runtime.software_version = version
+        # Entities added later describe the device with its current release.
+        runtime.device_info = bridge_device_info(
+            hass, entry, runtime, sw_version=version
+        )
         dr.async_get(hass).async_update_device(runtime.device_id, sw_version=version)
 
     runtime.on_ready_refreshed = sync_software_version

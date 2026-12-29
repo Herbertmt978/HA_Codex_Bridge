@@ -548,7 +548,7 @@ def test_release_publishes_an_idempotent_exact_main_integration_release() -> Non
     paired_condition = str(paired_release["if"])
     assert "refs/heads/main" in paired_condition
     assert "needs.validate.outputs.publish_integration == 'true'" in paired_condition, (
-        "an App-only version bump must not publish a misleading HACS Integration release"
+        "an App-only version bump must not publish a misleading Integration release"
     )
 
     paired_steps = paired_release["steps"]
@@ -799,7 +799,7 @@ def test_dependabot_and_codeowners_cover_ci_policy() -> None:
     )
     expected_pytest_ignore = {
         "dependency-name": "pytest",
-        "versions": [">=9.1.0"],
+        "versions": [">=9.2.1"],
     }
     assert root_pip.get("groups") == {
         "root-pip-patch-minor": {
@@ -835,7 +835,7 @@ def test_dependabot_and_codeowners_cover_ci_policy() -> None:
         {"dependency-name": "httpx", "versions": [">=0.29.0"]},
         {"dependency-name": "pydantic", "versions": [">=2.13.5"]},
         expected_pytest_ignore,
-        {"dependency-name": "pytest-asyncio", "versions": [">=1.4.1"]},
+        {"dependency-name": "pytest-asyncio", "versions": [">=1.5.1"]},
         {"dependency-name": "python-dateutil", "versions": [">=3"]},
         {"dependency-name": "pyyaml", "versions": [">=6.0.4"]},
     ], (

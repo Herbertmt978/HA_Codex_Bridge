@@ -8,7 +8,7 @@ from packaging.utils import canonicalize_name
 from packaging.version import Version
 
 
-FIXTURE = "pytest-homeassistant-custom-component"
+FIXTURE = "pytest-homeassistant"
 REQUIREMENTS = Path(__file__).resolve().parents[1] / "requirements-test.txt"
 
 
@@ -26,7 +26,7 @@ def test_fixture_is_the_only_authority_for_its_pinned_dependencies():
     assert "*" not in pins[0].version
     assert version(FIXTURE) in fixture.specifier
     assert not set(declared) & {
-        "homeassistant", "pytest", "pytest-asyncio", "pytest-aiohttp", "pytest-timeout"
+        "homeassistant", "pytest", "pytest-asyncio", "pytest-aiohttp"
     }
 
 

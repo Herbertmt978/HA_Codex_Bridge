@@ -141,8 +141,9 @@ permissions: revoking one does not revoke the other.
 ## Install and connect
 
 1. Follow the [HA-MCP installation guide](https://github.com/homeassistant-ai/ha-mcp#-get-started).
-   Its maintainers recommend the HACS custom component; the Supervisor App is
-   also an option on HAOS. Choose one server installation, not both. Check its
+   Its maintainers recommend the custom component, which you install through the
+   Marketplace (HACS before Home Assistant 2026.11); the Supervisor App is also
+   an option on HAOS. Choose one server installation, not both. Check its
    current Home Assistant version requirements before installing.
 2. In HA-MCP, select the tools and permissions you want Codex to use. Review
    write operations and any optional file or YAML editing tools before enabling
@@ -238,7 +239,7 @@ invalid, so refresh the chat before trying again.
 Tokens and API-key values must be 8–4,096 characters. Shorter credentials are
 unsupported because literal response redaction could alter ordinary MCP messages.
 
-Update both the App and HACS Integration to 1.3.0, restart Home Assistant and
+Update both the App and Integration to 1.3.0, restart Home Assistant and
 reload the panel. Keep a pre-upgrade App backup for recovery: the private MCP
 registry is upgraded when changed, and returning to 1.2.0 requires restoring
 that older App data. Existing local connections migrate without re-entry.

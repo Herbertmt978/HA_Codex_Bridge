@@ -12,7 +12,7 @@ from homeassistant.components.conversation import (
 )
 from homeassistant.core import Context
 from homeassistant.helpers.device_registry import DeviceInfo
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.codex_bridge.conversation import (
     CodexAssistConversation,
@@ -338,7 +338,7 @@ async def test_answer_from_timed_out_turn_is_delivered_before_new_answer(hass):
 async def test_assist_entity_keeps_identity_and_attaches_to_bridge_device(hass):
     agent, _client = _agent(hass)
     assert agent.unique_id == f"{agent._entry.entry_id}_assist"
-    assert agent.device_info["identifiers"] == {(DOMAIN, "app_discovery")}
+    assert agent.device_info.identifiers == {(DOMAIN, "app_discovery")}
     assert agent.has_entity_name is True
     assert agent.translation_key == "assist"
 

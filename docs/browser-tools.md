@@ -7,7 +7,7 @@ only to Home Assistant.
 
 ## Turn it on
 
-1. Update both the Codex Bridge App and HACS Integration to `1.0.6` or later.
+1. Update both the Codex Bridge App and Integration to `1.0.6` or later.
 2. Open **Settings > Apps > Codex Bridge > Configuration**.
 3. Turn on **Enable browser tools**, save, then restart the App.
 4. Start a **New chat** in Codex Bridge.

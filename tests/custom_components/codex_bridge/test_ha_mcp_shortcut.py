@@ -11,7 +11,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.config_entries import HANDLERS, ConfigEntryDisabler, ConfigEntryState
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry, MockModule, mock_integration, mock_platform
+from pytest_homeassistant.common import MockConfigEntry, MockModule, mock_integration, mock_platform
 
 from custom_components.codex_bridge.bridge_api import BridgeApiError
 from custom_components.codex_bridge.const import CONNECTION_TYPE_SUPERVISOR
@@ -584,8 +584,8 @@ async def _mount_real_enabled_mcp_entry(case, hass, monkeypatch):
     assert await async_setup_component(hass, "homeassistant", {})
     mcp_module = MockModule(
         "mcp_server",
-        async_setup_entry=AsyncMock(return_value=True),
-        async_unload_entry=AsyncMock(return_value=True),
+        async_setup_entry=AsyncMock(return_value=None),
+        async_unload_entry=AsyncMock(return_value=None),
         async_remove_entry=AsyncMock(),
     )
     mock_integration(hass, mcp_module)

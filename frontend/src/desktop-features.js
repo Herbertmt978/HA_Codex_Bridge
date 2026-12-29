@@ -545,7 +545,7 @@ function renderSettings(documentRef, state, hasActiveProject = false, activeProj
       if (host?.enabled && settings.threadId) hostActions.push(button(documentRef, "Use for current chat", "use-host-access"));
       card.append(actionRow(...hostActions));
     } else {
-      card.append(text(documentRef, "p", "Host access is not available on this connection. Update the Codex Bridge App and HACS Integration, then restart Home Assistant and reload this panel. Updating does not grant host access.", "desktop-note"));
+      card.append(text(documentRef, "p", "Host access is not available on this connection. Update the Codex Bridge App and Integration, then restart Home Assistant and reload this panel. Updating does not grant host access.", "desktop-note"));
       const guide = text(documentRef, "a", "Update instructions and missing-update checks");
       guide.href = "https://github.com/Herbertmt978/HA_Codex_Bridge/blob/main/docs/installation.md#update-an-existing-installation";
       guide.target = "_blank"; guide.rel = "noopener noreferrer";

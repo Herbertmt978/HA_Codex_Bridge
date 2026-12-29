@@ -131,7 +131,7 @@ def test_user_facing_docs_are_utf8_and_free_of_common_mojibake() -> None:
 
 def test_readme_explains_the_integration_app_and_chatgpt_login_contract() -> None:
     readme = _read(ROOT / "README.md")
-    assert re.search(r"\*\*HACS Integration:\*\*", readme)
+    assert re.search(r"\*\*Marketplace Integration:\*\*", readme)
     assert re.search(r"\*\*Supervisor App:\*\*", readme)
     assert re.search(r"ChatGPT.{0,100}device", readme, re.IGNORECASE | re.DOTALL)
     assert re.search(

@@ -31,8 +31,8 @@ live on their own page so the README stays focused on Bridge.
    and Home Assistant tools setup, with readable captions and alternative text.
    Use a clean demonstration environment without private chats or credentials.
 5. **Build relevant links when ready.** Installation guides, release notes and
-   genuinely useful community posts give people routes to the project. A HACS
-   default-catalogue submission would be a separate decision; the earlier
+   genuinely useful community posts give people routes to the project. A
+   Marketplace catalogue submission would be a separate decision; the earlier
    discovery enhancement was closed as not planned and is not reopened here.
 
 GitHub explains how [repository topics help discovery](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics).

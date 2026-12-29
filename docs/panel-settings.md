@@ -38,7 +38,7 @@ new-chat default. **Revoke host access** invalidates existing host selections
 and stops new requests; it cannot undo changes already made.
 
 An older App connection shows update guidance instead of hiding host access.
-Update the App and HACS Integration separately, restart Home Assistant and
+Update the App and Integration separately, restart Home Assistant and
 reload the panel. **Check connection options again** refreshes capabilities;
 it does not install an update or grant access.
 
