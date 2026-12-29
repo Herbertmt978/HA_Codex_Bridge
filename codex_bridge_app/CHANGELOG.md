@@ -2,6 +2,20 @@
 
 All notable App changes are recorded here.
 
+## 1.13.35
+
+- Pairs with Integration and panel 1.13.35, the first Integration release since 1.13.25. It requires Home Assistant 2026.9.0 or later. Update both the App and the Integration, then restart Home Assistant and reload the panel.
+- Registers devices in the way Home Assistant 2026.12 expects. The older way logs a deprecation warning and stops working in Home Assistant 2027.12. The lookup of Companion app devices for question notifications also moves to its replacement, because Home Assistant 2026.10 deprecated the old one.
+- Answers Assist as soon as the App reports that its run has finished. Previously the answer could wait up to 1.5 seconds for the next check, which remains as the fallback.
+- Connects **Use Home Assistant tools** on the port set by `server_port` in Home Assistant's `http:` configuration, instead of always 8123. If the port changes later, the connection asks to be authorised again. The switch is unavailable when Home Assistant serves HTTPS itself through `ssl_certificate`.
+- Describes installing the Integration from the Home Assistant Marketplace, which replaced HACS in Home Assistant 2026.11, in the panel and documentation. The manifest now gives its categories and connection types.
+- Updates the panel's PDF preview to PDF.js `6.5.438`.
+- Includes the App changes since 1.13.25, which are listed under 1.13.26 to 1.13.34: Codex moves from `0.166.0` to `0.179.0`, and commands in a chat can read only their own workspace and system files.
+- Before going back to Integration 1.13.25, select **Revoke home authorisation** under **Settings → MCP servers** if you use **Use Home Assistant tools**. Integration 1.13.25 cannot read the connection record that this version saves.
+- Bundles the Sigstore-verified Codex runtime `0.179.0`.
+- Keeps model and reasoning-level choices dynamically discovered from that runtime.
+- Bundles Bridge `0.20.1` without changing its Integration API compatibility.
+
 ## 1.13.34
 
 - Bundles the Sigstore-verified Codex runtime `0.179.0`.
