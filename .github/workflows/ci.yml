@@ -94,7 +94,7 @@ jobs:
           HASSFEST_IMAGE: ghcr.io/home-assistant/hassfest@sha256:5704adf8b90419c5ea971d6410e2eb06660bd10a6c0c962b4d5e8a2bd832aa9f
         run: >-
           docker run --rm --pull=always
-          --workdir /github/workspace/custom_components
+          --workdir /github/workspace
           --volume "${GITHUB_WORKSPACE}/custom_components:/github/workspace/custom_components"
           "${HASSFEST_IMAGE}"
 
