@@ -9,7 +9,7 @@
 Chat, work with files, manage projects and schedule tasks from your Home Assistant
 sidebar. Your Home Assistant runs the app, so your PC does not need to stay on.
 
-[![HACS custom repository](https://img.shields.io/badge/HACS-Custom-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Herbertmt978&repository=HA_Codex_Bridge&category=integration)
+[![Marketplace custom repository](https://img.shields.io/badge/Marketplace-Custom-41BDF5?logo=home-assistant&logoColor=white)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Herbertmt978&repository=HA_Codex_Bridge&category=integration)
 [![Integration release](https://img.shields.io/github/v/release/Herbertmt978/HA_Codex_Bridge?display_name=tag&label=Integration&color=0EA5E9)](https://github.com/Herbertmt978/HA_Codex_Bridge/releases/latest)
 [![CI](https://github.com/Herbertmt978/HA_Codex_Bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Herbertmt978/HA_Codex_Bridge/actions/workflows/ci.yml)
 [![App release](https://github.com/Herbertmt978/HA_Codex_Bridge/actions/workflows/release.yml/badge.svg)](https://github.com/Herbertmt978/HA_Codex_Bridge/actions/workflows/release.yml)
@@ -54,7 +54,7 @@ remote-access route when you are away from home.
 
 Install both components for the normal Home Assistant OS setup:
 
-- **HACS Integration:** adds the Codex Bridge panel to Home Assistant.
+- **Marketplace Integration:** adds the Codex Bridge panel to Home Assistant.
 - **Supervisor App:** runs Codex and the private Bridge service.
 
 An optional third App, **Codex Host Access**, enables root work on Home Assistant
@@ -70,18 +70,21 @@ When Home Assistant's built-in MCP Server integration is installed, use the
 **Use Home Assistant tools** switch in **Settings → MCP servers**. The community
 connection has its own switch, so you can choose which tool set to use.
 
-The App supports **Home Assistant OS on amd64**. You need administrator access,
-HACS and a ChatGPT account with Codex access. Home Assistant Container cannot
+The App supports **Home Assistant OS on amd64**. You need administrator access
+and a ChatGPT account with Codex access. Before Home Assistant 2026.11, which
+includes the Marketplace, you also need HACS. Home Assistant Container cannot
 run Supervisor Apps. An existing private external Bridge is an advanced
 alternative; see [migration and external setup](docs/migration-from-windows.md).
 
 This is a community custom repository. It is not an official Home Assistant
-or HACS integration.
+integration.
 
 ## Install and first run
 
-1. Add this repository to HACS as an **Integration**, install **Codex Bridge**,
-   and restart Home Assistant.
+1. In **Settings → Marketplace**, select **Add from link** and enter
+   <https://github.com/Herbertmt978/HA_Codex_Bridge>. Install **Codex Bridge**
+   and restart Home Assistant if asked. Before Home Assistant 2026.11,
+   [use HACS instead](docs/installation.md#install-the-integration).
 2. In **Settings → Apps → App store → Repositories**, add
    <https://github.com/Herbertmt978/HA_Codex_Bridge>. Install and start the
    **Codex Bridge** App.
@@ -241,7 +244,7 @@ anonymous chat snapshots are not supported.
 
 ## Updates and recovery
 
-The Integration and App update separately. HACS updates the panel; the App
+The Integration and App update separately. The Marketplace updates the panel; the App
 store updates Codex and the Bridge. Update both when the release notes call for
 it, restart Home Assistant after an Integration update, and reload open panel
 tabs. [Update steps and missing-update checks](docs/installation.md#update-an-existing-installation).

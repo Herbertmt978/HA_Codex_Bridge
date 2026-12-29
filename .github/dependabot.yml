@@ -64,14 +64,14 @@ updates:
       - dependency-name: "pydantic"
         versions:
           - ">=2.13.5"
-      # The pinned Home Assistant test fixture requires pytest==9.0.3.
+      # The pinned Home Assistant test fixture requires pytest==9.2.0.
       - dependency-name: "pytest"
         versions:
-          - ">=9.1.0"
-      # The pinned Home Assistant test fixture requires pytest-asyncio==1.4.0.
+          - ">=9.2.1"
+      # The pinned Home Assistant test fixture requires pytest-asyncio==1.5.0.
       - dependency-name: "pytest-asyncio"
         versions:
-          - ">=1.4.1"
+          - ">=1.5.1"
       # Home Assistant's botocore requires python-dateutil<3 in the shared test
       # environment, and the App runtime lock pins 2.9.0.post0.
       - dependency-name: "python-dateutil"

@@ -280,7 +280,7 @@ describe("MCP setup and access settings", () => {
     await panel._handleDesktopAction("select-settings-tab", { tab: "access" });
     const surface = panel.shadowRoot.getElementById("desktop-feature-surface");
     expect(surface.textContent).toContain("Full access · Home Assistant OS");
-    expect(surface.textContent).toContain("Update the Codex Bridge App and HACS Integration");
+    expect(surface.textContent).toContain("Update the Codex Bridge App and Integration");
     expect(action(panel, "review-host-access")).toBeNull();
     expect(panel._callWS).not.toHaveBeenCalled();
     panel._config.capabilities = ["host_access_v1"];

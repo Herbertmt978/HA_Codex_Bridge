@@ -73,7 +73,7 @@ jobs:
           python scripts/update_codex_lock.py --check codex_bridge_app/codex-release.json
 
   repository-validation:
-    name: HACS and hassfest validation
+    name: Marketplace and hassfest validation
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -83,7 +83,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Validate the HACS Integration repository
+      - name: Validate the Marketplace Integration repository
         uses: ./.github/actions/hacs-validation
         with:
           category: integration
@@ -91,7 +91,7 @@ jobs:
 
       - name: Validate Home Assistant metadata and translations
         env:
-          HASSFEST_IMAGE: ghcr.io/home-assistant/hassfest@sha256:5fc3c5d7df109d248a61acfb0a675b38b1e4dc3a202feb260a8e33696f9803e3
+          HASSFEST_IMAGE: ghcr.io/home-assistant/hassfest@sha256:5704adf8b90419c5ea971d6410e2eb06660bd10a6c0c962b4d5e8a2bd832aa9f
         run: >-
           docker run --rm --pull=always
           --workdir /github/workspace/custom_components

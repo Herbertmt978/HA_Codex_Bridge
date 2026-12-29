@@ -55,6 +55,7 @@ class CodexBridgeRuntime:
     web_search_mode: str = WEB_SEARCH_MODE_DISABLED
     device_info: DeviceInfo | None = None
     device_id: str | None = None
+    software_version: str | None = None
     # Lets setup keep the device's App release current after an App update.
     on_ready_refreshed: Callable[[ReadyRecord], None] | None = field(
         default=None, repr=False

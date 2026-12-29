@@ -53,7 +53,7 @@ account's private provider conversation or automatically replaying old messages.
 The model and reasoning menus come from the installed Codex runtime and your
 account. Astra appears when the bundled Codex runtime advertises it for the
 account. If a model is missing, check App updates and connection status;
-updating the HACS Integration alone does not update Codex.
+updating the Integration alone does not update Codex.
 
 ## Scheduled tasks
 
@@ -150,7 +150,7 @@ and limits.
 This release pairs App, Integration and panel `1.13.25`, with Bridge `0.20.1` and
 Codex `0.166.0`, and the Integration requires Home Assistant `2026.9.0` or later.
 Update the App through Supervisor and the Integration through
-HACS, then restart Home Assistant and reload the panel after an Integration
+the Marketplace, then restart Home Assistant and reload the panel after an Integration
 change. See [update troubleshooting](../docs/installation.md#update-an-existing-installation).
 
 Codex is part of the immutable App image and does not self-update inside a

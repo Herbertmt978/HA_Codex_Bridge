@@ -117,6 +117,7 @@ def _info(*, slug=APP_SLUG, host_network=True, **changes):
         "devices": [],
         "system_managed": False,
         "system_managed_config_entry": None,
+        "log_format": "plain",
     }
     values.update(changes)
     return InstalledAddonComplete.from_dict(values)

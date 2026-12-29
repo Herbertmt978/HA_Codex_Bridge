@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 from homeassistant.setup import async_setup_component
 from homeassistant.helpers import device_registry as dr, entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.codex_bridge.const import (
     CONF_BRIDGE_TOKEN,
@@ -523,7 +523,7 @@ async def test_entities_use_translated_names_on_one_service_device(hass):
             (DOMAIN, entry.entry_id), entry.entry_id
         )
         assert device.sw_version == "1.13.23"
-        assert entry.runtime_data.device_info["sw_version"] == "1.13.23"
+        assert entry.runtime_data.device_info.sw_version == "1.13.23"
 
 
 async def test_app_connection_device_is_shown_under_its_supervisor_app(hass, caplog):

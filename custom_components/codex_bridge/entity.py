@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from homeassistant.core import HomeAssistant
+from typing import Any
+
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -29,7 +31,18 @@ def bridge_device_info(
 ) -> DeviceInfo:
     """Describe the connected App or external Bridge as one service device."""
 
-    info = DeviceInfo(
+    slug = entry.data.get(SUPERVISOR_SLUG_KEY)
+    # Left out rather than None, so an existing link is never cleared.
+    app_link: dict[str, Any] = {}
+    if runtime.connection_type == CONNECTION_TYPE_SUPERVISOR and isinstance(slug, str):
+        # Show the connection under the App that serves it. An App device that
+        # Supervisor has not registered yet is linked on the next setup.
+        apps = dr.async_get(hass).async_get_devices(
+            identifiers={(SUPERVISOR_DOMAIN, slug)}
+        )
+        if apps:
+            app_link["via_device_id"] = apps[0].id
+    return DeviceInfo(
         identifiers={bridge_device_identifier(runtime)},
         name=entry.title,
         manufacturer="Codex Bridge",
@@ -40,17 +53,24 @@ def bridge_device_info(
         ),
         sw_version=sw_version,
         entry_type=DeviceEntryType.SERVICE,
+        **app_link,
     )
-    slug = entry.data.get(SUPERVISOR_SLUG_KEY)
-    if runtime.connection_type == CONNECTION_TYPE_SUPERVISOR and isinstance(slug, str):
-        # Show the connection under the App that serves it. An App device that
-        # Supervisor has not registered yet is linked on the next setup.
-        apps = dr.async_get(hass).async_get_devices(
-            identifiers={(SUPERVISOR_DOMAIN, slug)}
+
+
+@callback
+def async_register_bridge_device(
+    hass: HomeAssistant, entry: CodexBridgeConfigEntry, info: DeviceInfo
+) -> dr.DeviceEntry:
+    """Register the Bridge device on every supported Home Assistant version."""
+
+    registry = dr.async_get(hass)
+    if hasattr(registry, "async_get_or_create_from_info"):
+        return registry.async_get_or_create_from_info(
+            config_entry_id=entry.entry_id, device_info=info
         )
-        if apps:
-            info["via_device_id"] = apps[0].id
-    return info
+    # Before Home Assistant 2026.11, DeviceInfo is a dictionary and the registry
+    # takes its fields as arguments.
+    return registry.async_get_or_create(config_entry_id=entry.entry_id, **info)
 
 
 class BridgeEntity(CoordinatorEntity[BridgeEntityCoordinator]):

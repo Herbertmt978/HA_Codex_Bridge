@@ -2,7 +2,7 @@
 
 ## Status before you start
 
-You need both the HACS Integration and the Supervisor App. The Integration
+You need both the Marketplace Integration and the Supervisor App. The Integration
 adds the panel; the App runs Codex. This release pairs App `1.13.25`, Integration
 and panel `1.13.25`, with Bridge `0.20.1` and Codex `0.166.0`.
 
@@ -10,13 +10,15 @@ Install versions available on the
 [Releases page](https://github.com/Herbertmt978/HA_Codex_Bridge/releases/latest).
 Source changes on GitHub do not become installable updates until publication
 finishes. This is a community custom repository, not an official Home Assistant
-or HACS integration.
+integration.
 
 ## Prerequisites
 
 - Home Assistant Core `2026.9.0` or newer, running on Home Assistant OS for
   `amd64`, with administrator access.
-- HACS, plus a ChatGPT account that can use Codex. No OpenAI API key is needed.
+- A ChatGPT account that can use Codex. No OpenAI API key is needed.
+- A GitHub account to connect to the Marketplace, which needs it for custom
+  repositories. Before Home Assistant 2026.11, you need HACS instead.
 - Browser access to the ChatGPT device-login page for initial sign-in and
   re-authentication.
 
@@ -27,14 +29,19 @@ if you already use one.
 
 ## Install the Integration
 
-1. Open HACS and its **Custom repositories** menu.
-2. Add `https://github.com/Herbertmt978/HA_Codex_Bridge` with category
-   **Integration**.
-3. Find **Codex Bridge**, download its latest release, and restart Home
-   Assistant.
+1. Open **Settings → Marketplace** and select **Add from link**.
+2. Enter `https://github.com/Herbertmt978/HA_Codex_Bridge` and select **Add**.
+   Connect GitHub if asked. If you are asked for a type, choose **Integration**.
+3. Open **Codex Bridge**, select **Install**, and restart Home Assistant if
+   asked.
+
+Before Home Assistant 2026.11, open **Custom repositories** in HACS instead and
+add the same address with category **Integration**. Download **Codex Bridge** and
+restart Home Assistant. HACS downloads carry over to the Marketplace when you
+upgrade Home Assistant.
 
 Continue with the App installation before completing integration discovery.
-Installing through HACS alone does not run Codex.
+Installing the Integration alone does not run Codex.
 
 ## Install the App
 
@@ -112,8 +119,8 @@ authentication requirements. Install and enable it separately.
 2. Read the release notes to see which components changed.
 3. In **Settings → Apps → Codex Bridge**, install the available App update.
    This updates Codex and the Bridge service.
-4. In HACS, open **Codex Bridge** and update the Integration. If necessary,
-   use **Redownload** and select the latest published version.
+4. In **Settings → Updates**, install the Integration update for **Codex
+   Bridge**.
 5. Restart Home Assistant after the Integration update, then reload every
    open Codex Bridge tab. This loads the new panel code.
 6. Check that the App is running, ChatGPT is connected and existing chats are
@@ -121,11 +128,13 @@ authentication requirements. Install and enable it separately.
 7. Check **Settings → System → Repairs** for an unsupported-software warning;
    `ha resolution info` should also report no unsupported entries.
 
-If no Integration update appears, open its HACS repository menu and select
-**Update information**. HACS checks downloaded custom repositories at startup
-and every 48 hours, so a newly published release may not appear immediately.
-This refresh only checks release information; it does not install anything.
-See [HACS update checks](https://www.hacs.xyz/docs/faq/data_sources/).
+If no Integration update appears, open **Codex Bridge** in the Marketplace and
+select **Refresh information** from its three-dot menu (**Update information**
+in HACS). Both check custom repositories every 48 hours, so a newly published
+release may not appear immediately. The Marketplace needs its GitHub connection
+for these checks. Refreshing only checks release information; it does not
+install anything. See
+[Marketplace updates](https://www.home-assistant.io/integrations/marketplace/#keeping-installations-up-to-date).
 
 For a missing App update, check that the App publication workflow succeeded,
 then refresh the App store repository. Compare both installed versions with
@@ -133,17 +142,20 @@ the release notes: one component may already be current. A hard browser reload
 loads the installed panel again but does not install an Integration or App update.
 
 The App's **Auto update** option can install newly published App images. It
-does not replace HACS Integration updates. Codex does not self-update inside a
+does not replace Integration updates. Codex does not self-update inside a
 running App container.
 
 ### Missing icon on the HACS update card
+
+This applies only before Home Assistant 2026.11. The Marketplace uses the icon
+included with the Integration.
 
 Codex Bridge includes local brand images. HACS 2.0.5 still points its update
 entity at the older public brands service, so that card can have a missing
 icon even when the Integration icon works elsewhere. This does not affect
 update discovery or installation.
 
-Until HACS supports local brand images for its update entity, you can copy
+To show the icon in HACS, you can copy
 `custom_components/codex_bridge/brand/icon.png` to
 `www/codex_bridge/icon.png` inside your HA configuration folder, then add an
 [entity customisation](https://www.home-assistant.io/docs/configuration/customizing-devices/)
@@ -160,7 +172,8 @@ Merge this into any existing `homeassistant` and `customize` sections; do not
 create duplicate keys. Check the actual entity ID in your installation.
 Validate the configuration, reload **Core configuration**, then refresh the
 HACS repository information. The image is public branding and contains no
-credentials. Remove this customisation when HACS provides the local icon itself.
+credentials. Remove this customisation when you upgrade to Home Assistant
+2026.11 or later.
 
 ## Reconnect after a rejected token
 

@@ -52459,7 +52459,7 @@ function renderMcpSetup(doc, state, enabled, localEnabled = false, credentialsEn
     section2.append(text2(doc, "h3", "Connect Home Assistant with HA-MCP", "desktop-subheading"));
     const steps = text2(doc, "ol", "", "mcp-steps");
     const install = text2(doc, "li", "");
-    install.append(text2(doc, "strong", "Install HA-MCP once"), text2(doc, "p", "In HACS, add homeassistant-ai/ha-mcp-integration as a custom Integration repository, download it and restart Home Assistant. Then go to Settings → Devices & services → Add integration → HA-MCP Custom Component and add HA-MCP Server."), link(doc, "HA-MCP installation instructions", HA_MCP_GUIDE));
+    install.append(text2(doc, "strong", "Install HA-MCP once"), text2(doc, "p", "In Settings → Marketplace (HACS before Home Assistant 2026.11), add homeassistant-ai/ha-mcp-integration as a custom Integration repository, install it and restart Home Assistant if asked. Then go to Settings → Devices & services → Add integration → HA-MCP Custom Component and add HA-MCP Server."), link(doc, "HA-MCP installation instructions", HA_MCP_GUIDE));
     const connect = text2(doc, "li", "");
     connect.append(text2(doc, "strong", "Copy your connection URL"), text2(doc, "p", "Configure the HA-MCP Server entry and copy its connection URL. Use public HTTPS through Nabu Casa or your existing reverse proxy, or enable local MCP below to connect directly over your home network. If HA-MCP is already installed as an App or another service, use that server instead."), text2(doc, "p", "Choose only the tools you need. Device controls and automation edits can affect your home; optional file and YAML tools need their own review. HA-MCP does not require root host access."));
     const enable = text2(doc, "li", "");
@@ -52467,7 +52467,7 @@ function renderMcpSetup(doc, state, enabled, localEnabled = false, credentialsEn
     steps.append(install, connect, enable);
     section2.append(steps);
   }
-  section2.append(text2(doc, "p", enabled ? "MCP is enabled. You can add a server below." : "MCP is not available on this connection. Enable MCP in the Codex Bridge App and restart it. If the option is missing, update both the App and HACS Integration, then restart Home Assistant.", "desktop-note"), button2(doc, "Check connection options again", "refresh-settings-capabilities"));
+  section2.append(text2(doc, "p", enabled ? "MCP is enabled. You can add a server below." : "MCP is not available on this connection. Enable MCP in the Codex Bridge App and restart it. If the option is missing, update both the App and Integration, then restart Home Assistant.", "desktop-note"), button2(doc, "Check connection options again", "refresh-settings-capabilities"));
   const form = doc.createElement("form");
   form.className = "desktop-form";
   form.dataset.desktopForm = "mcp";
@@ -53449,7 +53449,7 @@ function renderSettings(documentRef, state, hasActiveProject = false, activeProj
       if (host?.enabled && settings.threadId) hostActions.push(button3(documentRef, "Use for current chat", "use-host-access"));
       card.append(actionRow(...hostActions));
     } else {
-      card.append(text3(documentRef, "p", "Host access is not available on this connection. Update the Codex Bridge App and HACS Integration, then restart Home Assistant and reload this panel. Updating does not grant host access.", "desktop-note"));
+      card.append(text3(documentRef, "p", "Host access is not available on this connection. Update the Codex Bridge App and Integration, then restart Home Assistant and reload this panel. Updating does not grant host access.", "desktop-note"));
       const guide = text3(documentRef, "a", "Update instructions and missing-update checks");
       guide.href = "https://github.com/Herbertmt978/HA_Codex_Bridge/blob/main/docs/installation.md#update-an-existing-installation";
       guide.target = "_blank";

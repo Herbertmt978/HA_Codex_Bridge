@@ -13,7 +13,7 @@ body:
     attributes:
       label: Setup surface
       options:
-        - HACS Integration or panel
+        - Integration or panel
         - Supervisor App
         - External Bridge compatibility path
         - Remote access through Home Assistant
