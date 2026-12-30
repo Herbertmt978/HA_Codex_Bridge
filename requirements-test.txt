@@ -7,7 +7,7 @@ pytest-timeout==2.4.0
 # The opt-in conversation platform imports Home Assistant's conversation
 # component during test collection, before HA can install its requirements.
 # Keep these aligned with the HA version selected by the test fixture.
-gazetteer-matcher==1.1.0
+gazetteer-matcher==1.2.0
 hassil==3.13.1
 home-assistant-intents==2026.12.1
 
