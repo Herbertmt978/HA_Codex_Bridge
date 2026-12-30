@@ -2,6 +2,12 @@
 
 All notable App changes are recorded here.
 
+## 1.13.36
+
+- Bundles the Sigstore-verified Codex runtime `0.180.0`.
+- Keeps model and reasoning-level choices dynamically discovered from that runtime.
+- Bundles Bridge `0.20.1` without changing its Integration API compatibility.
+
 ## 1.13.35
 
 - Pairs with Integration and panel 1.13.35, the first Integration release since 1.13.25. It requires Home Assistant 2026.9.0 or later. Update both the App and the Integration, then restart Home Assistant and reload the panel.
