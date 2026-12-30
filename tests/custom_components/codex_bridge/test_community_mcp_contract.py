@@ -24,6 +24,15 @@ CAPABILITY = "community_mcp_quick_connect_v1"
 TOKEN = "synthetic-private-bridge-token-0123456789abcdef"
 
 
+async def _run_in_place(func, *args, **_options):
+    """Run a worker-thread call without starting a thread.
+
+    AnyIO 4.17 keeps idle worker threads for several seconds, and Home Assistant's
+    test cleanup fails a test that leaves a thread running.
+    """
+    return func(*args)
+
+
 @pytest.mark.parametrize("mode", ["paired", "older", "mcp_disabled", "local_disabled"])
 async def test_community_capability_survives_real_producer_client_runtime_and_public_gates(
     tmp_path, bridge_server_factory, mode,
@@ -36,8 +45,9 @@ async def test_community_capability_survives_real_producer_client_runtime_and_pu
         runtime_profile=RuntimeProfile.HOME_ASSISTANT, workspace_root=workspace,
         codex_home=home, enable_mcp=mode != "mcp_disabled",
         enable_local_mcp=mode != "local_disabled")
-    response = TestClient(app).get("/ready", headers={
-        "Authorization": "Bearer " + TOKEN, "X-Codex-Bridge-Api": "1"})
+    with patch("anyio.to_thread.run_sync", _run_in_place):
+        response = TestClient(app).get("/ready", headers={
+            "Authorization": "Bearer " + TOKEN, "X-Codex-Bridge-Api": "1"})
     assert response.status_code == 200
     payload = response.json()
     assert (CAPABILITY in payload["capabilities"]) == (mode in {"paired", "older"})
