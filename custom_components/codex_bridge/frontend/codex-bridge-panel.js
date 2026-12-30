@@ -2377,17 +2377,17 @@ var Img = class {
     var node2 = document.createElement("img");
     node2.src = this.src;
     node2.alt = this.alt;
-    node2.className = "mord";
+    node2.className = createClass(this.classes);
     Object.assign(node2.style, this.style);
     return node2;
   }
   toMarkup() {
-    var markup = '<img src="' + escape2(this.src) + '"' + (' alt="' + escape2(this.alt) + '"');
+    var markup = '<img src="' + escape2(this.src) + '"' + (' alt="' + escape2(this.alt) + '"') + (' class="' + escape2(createClass(this.classes)) + '"');
     var styles2 = cssStyleToString(this.style);
     if (styles2) {
       markup += ' style="' + escape2(styles2) + '"';
     }
-    markup += "'/>";
+    markup += "/>";
     return markup;
   }
 };
@@ -13913,7 +13913,9 @@ var MacroExpander = class {
    * Append an array of tokens to the token stack.
    */
   pushTokens(tokens) {
-    this.stack.push(...tokens);
+    for (var token of tokens) {
+      this.stack.push(token);
+    }
   }
   /**
    * Find an macro argument without expanding tokens and append the array of
@@ -14072,7 +14074,7 @@ var MacroExpander = class {
     var tokens = expansion.tokens;
     var args = this.consumeArgs(expansion.numArgs, expansion.delimiters);
     if (expansion.numArgs) {
-      tokens = tokens.slice();
+      var pasted = [];
       for (var i3 = tokens.length - 1; i3 >= 0; --i3) {
         var tok = tokens[i3];
         if (tok.text === "#") {
@@ -14081,14 +14083,23 @@ var MacroExpander = class {
           }
           tok = tokens[--i3];
           if (tok.text === "#") {
-            tokens.splice(i3 + 1, 1);
+            pasted.push(tok);
           } else if (/^[1-9]$/.test(tok.text)) {
-            tokens.splice(i3, 2, ...args[+tok.text - 1]);
+            var arg = args[+tok.text - 1];
+            if (arg === void 0) {
+              throw new ParseError("Not a valid argument number", tok);
+            }
+            for (var j3 = arg.length - 1; j3 >= 0; --j3) {
+              pasted.push(arg[j3]);
+            }
           } else {
             throw new ParseError("Not a valid argument number", tok);
           }
+        } else {
+          pasted.push(tok);
         }
       }
+      tokens = pasted.reverse();
     }
     this.pushTokens(tokens);
     return tokens.length;
@@ -15642,7 +15653,7 @@ var renderToHTMLTree = function renderToHTMLTree2(expression, options) {
     return renderError(error, expression, settings);
   }
 };
-var version = "0.19.1";
+var version = "0.19.3";
 var __domTree = {
   Span,
   Anchor,
