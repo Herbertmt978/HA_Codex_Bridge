@@ -78,6 +78,9 @@ profile codex_bridge flags=(attach_disconnected,mediate_deleted) {
   /run/codex-bridge/** rwk,
   /tmp/ rw,
   /tmp/** rwk,
+  # From 0.180.0, Codex hard-links the markers for the protected folders it adds
+  # to a workspace. Links are allowed only inside its own marker registry.
+  link subset /tmp/codex-bwrap-synthetic-mount-targets-[0-9]*/*/* -> /tmp/codex-bwrap-synthetic-mount-targets-[0-9]*/*/*,
   /data/ rw,
   /data/** rwk,
   /config/ r,

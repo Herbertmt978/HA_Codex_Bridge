@@ -358,6 +358,18 @@ def test_apparmor_grants_loopback_setup_only_to_bwrap() -> None:
     assert re.search(r"(?m)^\s*network\s+netlink\s+(?:raw|dgram)\s*,", bwrap)
 
 
+def test_apparmor_links_only_inside_the_codex_mount_registry() -> None:
+    profile = (APP_ROOT / "apparmor.txt").read_text(encoding="utf-8")
+    outer = _apparmor_profile_body("codex_bridge").split("profile codex_bwrap", 1)[0]
+    registry = "/tmp/codex-bwrap-synthetic-mount-targets-[0-9]*/*/*"
+    rule = f"link subset {registry} -> {registry},"
+
+    assert re.findall(r"(?m)^\s*(link\b.*)$", profile) == [rule]
+    assert rule in outer
+    # No path rule in the outer profile may grant links more widely.
+    assert not re.search(r"(?m)^\s*(?!deny\b)/\S+\s+[rwamkix]*l[rwamkix]*\s*,", outer)
+
+
 def test_apparmor_is_haos_3_compatible_and_probe_denies_nested_userns() -> None:
     profile = (APP_ROOT / "apparmor.txt").read_text(encoding="utf-8")
     assert not re.search(r"(?m)^\s*(?:deny\s+)?userns\s*,", profile)
