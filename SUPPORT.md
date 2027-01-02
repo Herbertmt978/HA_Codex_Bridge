@@ -38,7 +38,7 @@ Assist instructions, MCP server names or notification device IDs.
 | Menus close or hover repeatedly flashes | Update the Integration to `1.0.4` or newer and reload the panel. `1.0.5` also prevents Enter in a schedule dropdown from submitting the form. |
 | A scheduled task did not run | Check **Runs**, the task's paused state, Home Assistant and App availability, and ChatGPT login. Overlaps, missed windows, capacity limits or an approval request can prevent a run. |
 | A schedule runs at the wrong time | Check Home Assistant's time zone and the form preview. Fixed intervals measure elapsed time; daily and weekly schedules follow local time. |
-| App reports `sandbox_unavailable` | Keep the failure intact and collect redacted logs. Do not weaken the sandbox or add broad mounts. |
+| App reports `sandbox_unavailable` | Keep the failure intact and collect redacted logs, including the `Codex sandbox self-test failed` line, which names the step that failed. If it says the time limit was reached, give Home Assistant more processor time and restart the App. Do not weaken the sandbox or add broad mounts. |
 | Browser automation is unavailable | This is expected. The App-owned browser worker is disabled pending the isolation work in [issue #43](https://github.com/Herbertmt978/HA_Codex_Bridge/issues/43). |
 
 Use Home Assistant's URL, not a direct App or Bridge address. Initial ChatGPT
