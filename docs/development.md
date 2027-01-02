@@ -71,6 +71,32 @@ HAOS: Supervisor reports them as unsupported software. Check
 `ha resolution info` before and after DEV installation and remove only
 task-owned disposable containers if an earlier test left any behind.
 
+### How the panel files are served
+
+Home Assistant serves `custom_components/codex_bridge/frontend/` with a
+month-long cache lifetime, so a browser downloads each script once.
+
+- **The panel URL changes with each installed build.** It carries the release
+  version and a fingerprint of `codex-bridge-panel.js`, taken from its content
+  and modification time each time the Integration loads. The PDF worker's URL
+  takes the same version. After replacing the files on a test system, restart
+  Home Assistant or reload the Integration straight away, then reload the page:
+  until then the old URL serves the new files, and a browser keeps what it
+  fetched for a month. A copy that preserves modification times, such as
+  `cp -p` or a restored backup, can bring an earlier URL back.
+- **Scripts go out compressed.** When it loads, the Integration writes
+  `<script>.js.gz` beside each script and Home Assistant sends that to browsers
+  that accept gzip. Home Assistant never compares a copy with its script, so the
+  Integration checks each one at every load, replaces or removes any that
+  differ, and removes them all when Home Assistant stops. Releases from before
+  the copies existed (`1.13.38` and earlier) serve them unchecked: when going
+  back to one by copying files over the folder after an unclean stop, delete
+  `*.js.gz` from it first.
+  The copies are ignored by Git and are not build output: do not commit them or
+  add them to `npm run build`. A script whose copy cannot be written is served
+  uncompressed. If an out-of-date copy can be neither replaced nor removed,
+  Home Assistant goes on serving it and logs a warning that names it.
+
 This release pairs App `1.13.38`, Integration and panel `1.13.38`, with Bridge `0.20.1` and
 Codex `0.180.0`. Keep their version authorities and release projections
 consistent. Do not change runtime dependencies without regenerating the

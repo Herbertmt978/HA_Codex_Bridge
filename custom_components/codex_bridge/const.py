@@ -65,6 +65,7 @@ PANEL_ASSET_VERSION = "1.13.38"
 PANEL_MODULE_URL = f"{STATIC_URL_BASE}/codex-bridge-panel.js?v={PANEL_ASSET_VERSION}"
 
 DATA_PANEL_REGISTERED = "panel_registered"
+DATA_STATIC_REGISTERED = "static_registered"
 DATA_VIEWS_REGISTERED = "views_registered"
 DATA_WS_REGISTERED = "ws_registered"
 EVENT_CURSOR_STORAGE_VERSION = 1

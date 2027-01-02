@@ -11,9 +11,15 @@ const PDF_PREVIEW_MAX_DECODED_CANVAS_BYTES = PDF_PREVIEW_MAX_DECODED_IMAGE_PIXEL
 const PDF_PREVIEW_MIN_SCALE = 0.35;
 const PDF_PREVIEW_MAX_SCALE = 3;
 
-const pdfWorkerUrl = new URL("./codex-bridge-pdf-worker.js", import.meta.url);
-pdfWorkerUrl.searchParams.set("v", pdfjsVersion);
-GlobalWorkerOptions.workerSrc = pdfWorkerUrl.href;
+export function pdfWorkerSource(moduleUrl) {
+  const module = new URL(moduleUrl);
+  const worker = new URL("./codex-bridge-pdf-worker.js", module);
+  // Home Assistant gives each installed build its own panel version, so a worker cached under another build is never reused.
+  worker.searchParams.set("v", module.searchParams.get("v") || pdfjsVersion);
+  return worker.href;
+}
+
+GlobalWorkerOptions.workerSrc = pdfWorkerSource(import.meta.url);
 
 function boundedScale(value) {
   return Math.min(PDF_PREVIEW_MAX_SCALE, Math.max(PDF_PREVIEW_MIN_SCALE, value));

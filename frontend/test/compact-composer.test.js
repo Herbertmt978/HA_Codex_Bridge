@@ -30,6 +30,17 @@ describe("compact composer presentation", () => {
     expect(root.getElementById("compact-surface-goal").contains(root.getElementById("goal-controls"))).toBe(true);
     expect(p._callWS.mock.calls.some(([command])=>command==="send_prompt")).toBe(false);
   });
+  it("gives every action in the Add and Files surfaces the row classes, an icon and a label", () => {
+    const root = panelFixture().shadowRoot;
+    const rows = (page) => [...root.querySelectorAll(`#compact-surface-${page} .compact-surface-body > button`)];
+    expect(rows("add").map((row) => row.textContent.trim())).toEqual(["Files and workspace context", "Previous chat context", "Repository review", "Schedule this message", "Plugins"]);
+    expect(rows("files").map((row) => row.id)).toEqual(["upload-file-button", "upload-folder-button"]);
+    for (const row of [...rows("add"), ...rows("files")]) {
+      expect([...row.classList]).toEqual(expect.arrayContaining(["composer-limits-button", "compact-surface-link"]));
+      expect(row.querySelector("svg")).not.toBeNull();
+      expect(row.querySelector("span").textContent).not.toBe("");
+    }
+  });
   it("keeps search state on close, hides its inactive surface and restores focus", () => {
     const p=panelFixture(), ui=p._compactComposer, trigger=p.shadowRoot.getElementById("chat-menu-button");
     trigger.disabled=false;
