@@ -6728,7 +6728,7 @@ var makeText = function makeText2(text5, mode, options) {
   return new TextNode(text5);
 };
 var makeRow = function makeRow2(body) {
-  if (body.length === 1) {
+  if (body.length === 1 && !(body[0] instanceof DocumentFragment)) {
     return body[0];
   } else {
     return new MathNode("mrow", body);
@@ -15653,7 +15653,7 @@ var renderToHTMLTree = function renderToHTMLTree2(expression, options) {
     return renderError(error, expression, settings);
   }
 };
-var version = "0.19.3";
+var version = "0.19.5";
 var __domTree = {
   Span,
   Anchor,

@@ -10,7 +10,7 @@ Code fences, inline code, escaped delimiters and link destinations are not
 reinterpreted as maths. Display maths requires its own line and does not span
 blank lines or code fences.
 
-KaTeX 0.19.3 renders only recognised expressions to native MathML. No stylesheet,
+KaTeX 0.19.5 renders only recognised expressions to native MathML. No stylesheet,
 font, CDN, TeX package, filesystem or network loading is involved. MathML uses
 the browser's mathematical layout and accessibility support. Display expressions
 scroll within the response at narrow widths, with labelled keyboard focus and
