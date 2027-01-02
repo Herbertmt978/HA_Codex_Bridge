@@ -21,7 +21,10 @@ from .assist_timing import AssistTimer
 from .codex_app_server import (
     DEFERRED_RESPONSE,
     AppServerNotification,
+    AppServerRemoteError,
     AppServerRequest,
+    AppServerTimeoutError,
+    CodexAppServerError,
 )
 from .codex_app_server_contract import (
     DYNAMIC_TOOL_CALL_FIELDS,
@@ -60,6 +63,11 @@ from .models import (
 )
 from .resource_limits import ResourceLimitError, ResourceLimits
 from .goals import GoalSnapshotStale, goal_context_text
+from .run_failure_log import (
+    report_run_failure,
+    start_error_detail,
+    turn_error_detail,
+)
 from .runtime_gate import (
     RuntimeGate,
     RuntimeGateSnapshot,
@@ -508,6 +516,166 @@ class _SafeFailure:
     failure_type: str
     blocked: bool = False
     auth_required: bool = False
+
+
+# Every kind in Codex's bundled schema needs an entry here, and every failure type
+# needs a message in the panel's run-activity.js. test_run_failures.py checks both.
+_TURN_FAILURES = {
+    "usageLimitExceeded": _SafeFailure(
+        "Codex usage limits have been reached.",
+        "limits.exhausted",
+        blocked=True,
+    ),
+    "apiKeySpendLimitExceeded": _SafeFailure(
+        "The API key has reached its spend limit.",
+        "limits.api_key_spend",
+    ),
+    "projectSpendLimitExceeded": _SafeFailure(
+        "The API project has reached its spend limit.",
+        "limits.project_spend",
+    ),
+    "organizationSpendLimitExceeded": _SafeFailure(
+        "The API organisation has reached its spend limit.",
+        "limits.organization_spend",
+    ),
+    "gatewaySpendLimitExceeded": _SafeFailure(
+        "The gateway has reached its spend limit.",
+        "limits.gateway_spend",
+    ),
+    "rateLimitExceeded": _SafeFailure(
+        "Codex is receiving too many requests. Wait a moment, then try again.",
+        "limits.rate",
+    ),
+    "unauthorized": _SafeFailure(
+        "Codex sign-in expired. Start a new sign-in from Home Assistant.",
+        "auth.expired",
+        auth_required=True,
+    ),
+    "contextWindowExceeded": _SafeFailure(
+        "The Codex conversation context is full.",
+        "context.window_exceeded",
+    ),
+    "sessionBudgetExceeded": _SafeFailure(
+        "The Codex session budget has been reached.",
+        "session.budget_exhausted",
+    ),
+    "modelNotFound": _SafeFailure(
+        "The selected Codex model was not found. Choose another model.",
+        "model.not_found",
+    ),
+    "serverOverloaded": _SafeFailure(
+        "The Codex service is temporarily overloaded.",
+        "service.overloaded",
+    ),
+    "policyCapacityUnavailable": _SafeFailure(
+        "Codex has no capacity for this kind of request right now. Try again later.",
+        "service.policy_capacity_unavailable",
+    ),
+    "flexUnavailable": _SafeFailure(
+        "Codex has no flex capacity right now. Try again later.",
+        "service.flex_unavailable",
+    ),
+    "sandboxError": _SafeFailure(
+        "The Codex sandbox could not complete the turn.",
+        "sandbox.error",
+    ),
+    "cyberPolicy": _SafeFailure(
+        "Codex could not complete this request because of its safety policy.",
+        "policy.cyber",
+    ),
+    "bioPolicy": _SafeFailure(
+        "Codex could not complete this request because of its biology safety policy.",
+        "policy.bio",
+    ),
+    "misalignmentPolicyViolation": _SafeFailure(
+        "Codex stopped because a safety check flagged what it was doing.",
+        "policy.misalignment",
+    ),
+    "inferenceHookDenied": _SafeFailure(
+        "Your ChatGPT workspace's rules refused this request.",
+        "policy.inference_hook_denied",
+    ),
+    "tooManyDenials": _SafeFailure(
+        "Codex stopped because too many of its actions were refused.",
+        "policy.too_many_denials",
+    ),
+    "internalServerError": _SafeFailure(
+        "The Codex service encountered an internal error.",
+        "service.internal_error",
+    ),
+    "badRequest": _SafeFailure(
+        "Codex could not process this request.",
+        "request.invalid",
+    ),
+    "threadRollbackFailed": _SafeFailure(
+        "Codex could not restore the conversation after the turn failed.",
+        "thread.rollback_failed",
+    ),
+    "other": _SafeFailure("Codex could not complete the turn.", "run.failed"),
+    "httpConnectionFailed": _SafeFailure(
+        "Codex could not connect to the service.",
+        "network.http_connection_failed",
+    ),
+    "responseStreamConnectionFailed": _SafeFailure(
+        "Codex could not connect to the response stream.",
+        "network.response_stream_connection_failed",
+    ),
+    "responseStreamDisconnected": _SafeFailure(
+        "The Codex response stream disconnected before completion.",
+        "network.response_stream_disconnected",
+    ),
+    "responseTooManyFailedAttempts": _SafeFailure(
+        "Codex could not recover the response stream after several attempts.",
+        "network.response_stream_retry_exhausted",
+    ),
+    "activeTurnNotSteerable": _SafeFailure(
+        "The active Codex turn cannot accept this follow-up yet.",
+        "turn.not_steerable",
+    ),
+}
+# Codex never accepted the run.
+_START_FAILURES = {
+    "timed_out": _SafeFailure(
+        "Codex took too long to start. Try again. The App log has the details.",
+        "start.timed_out",
+    ),
+    "rejected": _SafeFailure(
+        "Codex refused to start the turn. The App log has the reason.",
+        "start.rejected",
+    ),
+    "unexpected_settings": _SafeFailure(
+        "Codex did not start with the settings the Bridge asked for, so the run was stopped. The App log names them.",
+        "start.unexpected_settings",
+    ),
+    "unavailable": _SafeFailure(
+        "Codex was not available to start the turn. Try again. The App log has the details.",
+        "start.unavailable",
+    ),
+    "failed": _SafeFailure(
+        "Codex could not start the turn. The App log has the details.",
+        "start.failed",
+    ),
+}
+# The Bridge ended the run itself.
+_BRIDGE_FAILURES = {
+    "timed_out": _SafeFailure("The Codex turn timed out.", "run.timed_out"),
+    "too_many_callbacks": _SafeFailure(
+        "Codex sent too many callbacks before the turn was identified.",
+        "run.too_many_callbacks",
+    ),
+    "response_undelivered": _SafeFailure(
+        "Codex could not receive a required response.",
+        "run.response_undelivered",
+    ),
+    "question_expired": _SafeFailure(
+        "A Codex approval or question timed out.",
+        "interaction.expired",
+    ),
+    "mcp_question_ended": _SafeFailure(
+        "An MCP question expired or its server or account changed.",
+        "interaction.mcp_ended",
+    ),
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -2651,17 +2819,18 @@ class RuntimeBroker:
                 if run is not None and run.status not in _TERMINAL_RUN_STATES:
                     queued = run.status == "queued"
                     cancelling = run.status == "cancelling"
-                    self._terminalize_locked(
-                        run,
-                        "cancelled" if queued or cancelling else "failed",
-                        (
-                            "The queued prompt expired."
-                            if queued
-                            else "The Codex turn was cancelled."
-                            if cancelling
-                            else "The Codex turn timed out."
-                        ),
-                    )
+                    if queued or cancelling:
+                        self._terminalize_locked(
+                            run,
+                            "cancelled",
+                            (
+                                "The queued prompt expired."
+                                if queued
+                                else "The Codex turn was cancelled."
+                            ),
+                        )
+                    else:
+                        self._fail_run_locked(run, _BRIDGE_FAILURES["timed_out"])
         except ChatContextError as context_error:
             with self._lock:
                 run = self._state.runs.get(run_id)
@@ -2669,7 +2838,7 @@ class RuntimeBroker:
                     return
                 if run is not None and run.status not in _TERMINAL_RUN_STATES:
                     explanation = "Previous chat context is no longer valid (" + context_error.state.replace("_", " ") + "). Review or remove it and send again."
-                    self._terminalize_locked(run, "failed", explanation, failure=_SafeFailure(explanation, "chat_context_" + context_error.state))
+                    self._fail_run_locked(run, _SafeFailure(explanation, "chat_context_" + context_error.state))
         except GoalSnapshotStale:
             with self._lock:
                 run = self._state.runs.get(run_id)
@@ -2677,19 +2846,16 @@ class RuntimeBroker:
                     return
                 if run is not None and run.status not in _TERMINAL_RUN_STATES:
                     message = "The accepted goal changed or was paused/cancelled before this turn started. Review the goal and send the retained prompt again."
-                    self._terminalize_locked(run, "failed", message,
-                                             failure=_SafeFailure(message, "stale_goal"))
+                    self._fail_run_locked(run, _SafeFailure(message, "stale_goal"))
         except RuntimeWorkspaceContextStaleError:
             with self._lock:
                 run = self._state.runs.get(run_id)
                 if self._preserve_queued_prompt_during_shutdown_locked(run):
                     return
                 if run is not None and run.status not in _TERMINAL_RUN_STATES:
-                    self._terminalize_locked(
+                    self._fail_run_locked(
                         run,
-                        "failed",
-                        "A selected workspace file changed or moved before dispatch. Refresh the excerpt and send again.",
-                        failure=_SafeFailure(
+                        _SafeFailure(
                             "A selected workspace file changed or moved before dispatch. Refresh the excerpt and send again.",
                             "stale_context",
                         ),
@@ -2732,18 +2898,18 @@ class RuntimeBroker:
                     # Aborting a start/resume request can wake this worker
                     # before cancel_run reacquires the lock. Preserve the
                     # cancellation already recorded by the broker.
-                    cancelling = run.status == "cancelling"
-                    self._terminalize_locked(
-                        run,
-                        "cancelled" if cancelling else "failed",
-                        (
-                            "The Codex turn was cancelled before it started."
-                            if cancelling
-                            else str(start_error)
-                            if isinstance(start_error, HostAccessError)
-                            else "Codex could not start the turn."
-                        ),
-                    )
+                    if run.status == "cancelling":
+                        self._terminalize_locked(
+                            run,
+                            "cancelled",
+                            "The Codex turn was cancelled before it started.",
+                        )
+                    else:
+                        self._fail_run_locked(
+                            run,
+                            _start_failure(start_error),
+                            detail=start_error_detail(start_error),
+                        )
         finally:
             with self._lock:
                 self._workers.discard(current_thread())
@@ -3071,7 +3237,7 @@ class RuntimeBroker:
             if run.status in _TERMINAL_RUN_STATES:
                 return
             if run.codex_thread_id and run.codex_thread_id != codex_thread_id:
-                raise RuntimeProtocolMismatchError()
+                raise RuntimeProtocolMismatchError("chat ID")
             run.codex_thread_id = codex_thread_id
             self._assist_loading_runs.discard(run.run_id)
             if host_lease is not None:
@@ -3168,7 +3334,7 @@ class RuntimeBroker:
             if generation != self.app_server.generation:
                 raise RuntimeUnavailableError()
             if run.codex_turn_id and run.codex_turn_id != turn_id:
-                raise RuntimeProtocolMismatchError()
+                raise RuntimeProtocolMismatchError("turn ID")
             run.codex_turn_id = turn_id
             try:
                 if self._usage_unavailable or self.usage_history is None:
@@ -3357,14 +3523,16 @@ class RuntimeBroker:
                         current is not None
                         and current.status not in _TERMINAL_RUN_STATES
                     ):
-                        cancelling = current.status == "cancelling"
-                        status = "cancelled" if cancelling else "failed"
-                        message = (
-                            "The Codex turn was cancelled."
-                            if cancelling
-                            else "The Codex turn timed out."
-                        )
-                        self._terminalize_locked(current, status, message)
+                        if current.status == "cancelling":
+                            self._terminalize_locked(
+                                current, "cancelled", "The Codex turn was cancelled."
+                            )
+                        else:
+                            self._fail_run_locked(
+                                current,
+                                _BRIDGE_FAILURES["timed_out"],
+                                detail="no activity" if idle and not timed_out else "",
+                            )
                 return
 
     def _total_budget_remaining_locked(self, run: RuntimeRunState) -> float:
@@ -3800,11 +3968,7 @@ class RuntimeBroker:
         if generation is not None:
             self.app_server.abort_generation(generation)
         self._clear_queued_locked("ambiguous callback buffer overflow")
-        self._terminalize_locked(
-            run,
-            "failed",
-            "Codex sent too many callbacks before the turn was identified.",
-        )
+        self._fail_run_locked(run, _BRIDGE_FAILURES["too_many_callbacks"])
         return False
 
     def _discard_pre_response_callbacks_locked(self, run_id: str) -> None:
@@ -3869,10 +4033,8 @@ class RuntimeBroker:
                                 run is not None
                                 and run.status not in _TERMINAL_RUN_STATES
                             ):
-                                self._terminalize_locked(
-                                    run,
-                                    "failed",
-                                    "Codex could not receive a required response.",
+                                self._fail_run_locked(
+                                    run, _BRIDGE_FAILURES["response_undelivered"]
                                 )
                         return
                 with self._lock:
@@ -4680,8 +4842,9 @@ class RuntimeBroker:
             classification = (
                 info.get("codexErrorInfo") if isinstance(info, dict) else None
             )
-            failure = _safe_failure(classification)
-            self._terminalize_locked(run, "failed", failure.message, failure=failure)
+            self._fail_run_locked(
+                run, _safe_failure(classification), detail=turn_error_detail(info)
+            )
 
     def _unload_provider_thread(
         self, thread_id: str, generation: int, *, timeout_seconds: float,
@@ -4762,6 +4925,15 @@ class RuntimeBroker:
             self._fatal_error = True
             self.gate.close()
 
+    def _fail_run_locked(
+        self, run: RuntimeRunState, failure: _SafeFailure, *, detail: str = ""
+    ) -> None:
+        """End a run as failed. ``detail`` is for the App log only."""
+
+        self._terminalize_locked(
+            run, "failed", failure.message, failure=failure, log_detail=detail
+        )
+
     def _terminalize_locked(
         self,
         run: RuntimeRunState,
@@ -4769,6 +4941,7 @@ class RuntimeBroker:
         message: str | None,
         *,
         failure: _SafeFailure | None = None,
+        log_detail: str = "",
         preceding_events: tuple[EventDraft, ...] = (),
     ) -> None:
         if run.status in _TERMINAL_RUN_STATES:
@@ -4904,6 +5077,24 @@ class RuntimeBroker:
         if timer is not None:
             # Best-effort and non-blocking: queued only after cleanup is signalled.
             timer.report(status)
+        if status == "failed":
+            started_at = _parse_time(run.started_at)
+            report_run_failure(
+                stage=(
+                    "Codex was working"
+                    if run.codex_turn_id
+                    else "sending the prompt to Codex"
+                    if run.turn_start_dispatched
+                    else "starting Codex for the chat"
+                ),
+                elapsed_seconds=(
+                    (datetime.now(UTC) - started_at).total_seconds()
+                    if started_at is not None
+                    else None
+                ),
+                failure_type=failure.failure_type if failure is not None else "run.failed",
+                detail=log_detail,
+            )
         self._activity.pop(run.run_id, None)
         self._discard_pre_response_callbacks_locked(run.run_id)
         for key in [key for key in self._item_paths if key[0] == run.run_id]:
@@ -5655,14 +5846,13 @@ class RuntimeBroker:
             for run_id in affected_runs:
                 run = self._state.runs.get(run_id)
                 if run is not None and run.status not in _TERMINAL_RUN_STATES:
-                    self._terminalize_locked(
+                    self._fail_run_locked(
                         run,
-                        "failed",
-                        (
-                            "An MCP question expired or its server or account changed."
+                        _BRIDGE_FAILURES[
+                            "mcp_question_ended"
                             if run_id in affected_mcp_runs
-                            else "A Codex approval or question timed out."
-                        ),
+                            else "question_expired"
+                        ],
                     )
 
     def cancel_mcp_interactions(self) -> None:
@@ -6238,93 +6428,36 @@ def _safe_failure(value: object) -> _SafeFailure:
     """Map Codex's versioned failure union onto a fixed public contract.
 
     Provider messages, details, HTTP codes, paths, and payload values are all
-    intentionally ignored.  Codex 0.144.5 uses both string and tagged-object
-    variants for this union, so recognize only known discriminants.
+    intentionally ignored.  Codex uses both string and tagged-object variants
+    for this union, so recognize only known discriminants.
     """
 
-    known = {
-        "usageLimitExceeded": _SafeFailure(
-            "Codex usage limits have been reached.",
-            "limits.exhausted",
-            blocked=True,
-        ),
-        "unauthorized": _SafeFailure(
-            "Codex sign-in expired. Start a new sign-in from Home Assistant.",
-            "auth.expired",
-            auth_required=True,
-        ),
-        "contextWindowExceeded": _SafeFailure(
-            "The Codex conversation context is full.",
-            "context.window_exceeded",
-        ),
-        "sessionBudgetExceeded": _SafeFailure(
-            "The Codex session budget has been reached.",
-            "session.budget_exhausted",
-        ),
-        "serverOverloaded": _SafeFailure(
-            "The Codex service is temporarily overloaded.",
-            "service.overloaded",
-        ),
-        "sandboxError": _SafeFailure(
-            "The Codex sandbox could not complete the turn.",
-            "sandbox.error",
-        ),
-        "cyberPolicy": _SafeFailure(
-            "Codex could not complete this request because of its safety policy.",
-            "policy.cyber",
-        ),
-        "internalServerError": _SafeFailure(
-            "The Codex service encountered an internal error.",
-            "service.internal_error",
-        ),
-        "badRequest": _SafeFailure(
-            "Codex could not process this request.",
-            "request.invalid",
-        ),
-        "threadRollbackFailed": _SafeFailure(
-            "Codex could not restore the conversation after the turn failed.",
-            "thread.rollback_failed",
-        ),
-        "other": _SafeFailure("Codex could not complete the turn.", "run.failed"),
-        "httpConnectionFailed": _SafeFailure(
-            "Codex could not connect to the service.",
-            "network.http_connection_failed",
-        ),
-        "responseStreamConnectionFailed": _SafeFailure(
-            "Codex could not connect to the response stream.",
-            "network.response_stream_connection_failed",
-        ),
-        "responseStreamDisconnected": _SafeFailure(
-            "The Codex response stream disconnected before completion.",
-            "network.response_stream_disconnected",
-        ),
-        "responseTooManyFailedAttempts": _SafeFailure(
-            "Codex could not recover the response stream after several attempts.",
-            "network.response_stream_retry_exhausted",
-        ),
-        "activeTurnNotSteerable": _SafeFailure(
-            "The active Codex turn cannot accept this follow-up yet.",
-            "turn.not_steerable",
-        ),
-    }
+    other = _TURN_FAILURES["other"]
     if isinstance(value, str):
-        return known.get(value, known["other"])
+        return _TURN_FAILURES.get(value, other)
     if isinstance(value, dict):
         # `type` is retained for a safe compatibility projection of older
         # runtimes.  Current tagged unions use their sole key instead.
-        kind = value.get("type")
-        if isinstance(kind, str) and kind in known:
-            return known[kind]
-        for kind in (
-            "httpConnectionFailed",
-            "responseStreamConnectionFailed",
-            "responseStreamDisconnected",
-            "responseTooManyFailedAttempts",
-            "activeTurnNotSteerable",
-        ):
-            if kind in value:
-                return known[kind]
-    return known["other"]
+        for kind in (value.get("type"), *value):
+            if isinstance(kind, str) and kind in _TURN_FAILURES:
+                return _TURN_FAILURES[kind]
+    return other
+
+
+def _start_failure(error: Exception) -> _SafeFailure:
+    """Name why Codex never accepted a run, without exposing the exception."""
+
+    if isinstance(error, HostAccessError):
+        return _SafeFailure(str(error), "host_access.unavailable")
+    if isinstance(error, AppServerTimeoutError):
+        return _START_FAILURES["timed_out"]
+    if isinstance(error, AppServerRemoteError):
+        return _START_FAILURES["rejected"]
+    if isinstance(error, RuntimeProtocolMismatchError):
+        return _START_FAILURES["unexpected_settings"]
+    if isinstance(error, (CodexAppServerError, RuntimeUnavailableError)):
+        return _START_FAILURES["unavailable"]
+    return _START_FAILURES["failed"]
 
 
 def _fingerprint(value: object) -> str:

@@ -29,6 +29,7 @@ from .codex_process import (
     resolve_codex_home,
 )
 
+from .run_failure_log import redact_wording
 from .workspace import WorkspaceBoundary, WorkspaceNotFoundError
 
 JsonValue = Any
@@ -41,6 +42,10 @@ _REMOTE_OVERLOAD_CODE = -32001
 _APP_SERVER_VERSION_PATTERN = re.compile(
     r"\A[^/\r\n]{1,128}/([0-9]+\.[0-9]+\.[0-9]+)(?:[\s(;]|$)",
     re.ASCII,
+)
+# A rejection of one of these ends a run, so its reason belongs in the App log.
+_START_METHODS = frozenset(
+    {"thread/start", "thread/resume", "thread/unsubscribe", "turn/start"}
 )
 _METHOD_NOT_FOUND_CODE = -32601
 _INTERNAL_ERROR_CODE = -32603
@@ -92,9 +97,12 @@ class AppServerProtocolError(CodexAppServerError):
 
 
 class AppServerRemoteError(CodexAppServerError):
-    def __init__(self, *, method: str, code: int) -> None:
+    """``log_wording`` is Codex's reason, already redacted, for the App log only."""
+
+    def __init__(self, *, method: str, code: int, wording: object = None) -> None:
         self.method = method
         self.code = code
+        self.log_wording = redact_wording(wording)
         self.retryable = code == _REMOTE_OVERLOAD_CODE
         super().__init__("The Codex app server rejected the request.")
 
@@ -1326,7 +1334,11 @@ class CodexAppServerClient:
                     pending.future.set_exception(AppServerProtocolError())
                     raise AppServerProtocolError() from None
             pending.future.set_exception(
-                AppServerRemoteError(method=pending.method, code=code)
+                AppServerRemoteError(
+                    method=pending.method,
+                    code=code,
+                    wording=message if pending.method in _START_METHODS else None,
+                )
             )
             return
         validator = self._protocol_validator

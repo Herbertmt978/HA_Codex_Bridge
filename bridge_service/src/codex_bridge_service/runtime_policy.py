@@ -16,7 +16,10 @@ from .workspace import WorkspaceInputError, normalize_portable_relative_path
 
 
 class RuntimeProtocolMismatchError(RuntimeError):
-    def __init__(self) -> None:
+    """``mismatched`` holds fixed names for the App log, never returned values."""
+
+    def __init__(self, *mismatched: str) -> None:
+        self.mismatched = mismatched
         super().__init__("The Codex runtime returned an unexpected configuration.")
 
 
@@ -61,36 +64,38 @@ def validate_thread_result(
     policy: RuntimeModePolicy,
 ) -> str:
     if not isinstance(result, dict):
-        raise RuntimeProtocolMismatchError()
+        raise RuntimeProtocolMismatchError("reply")
     thread = result.get("thread")
     thread_id = thread.get("id") if isinstance(thread, dict) else None
     if not _bounded_id(thread_id, 256):
-        raise RuntimeProtocolMismatchError()
+        raise RuntimeProtocolMismatchError("chat ID")
     assert isinstance(thread_id, str)
-    if (
-        result.get("cwd") != str(expected_cwd)
-        or result.get("model") != expected_model
-        or result.get("modelProvider") != "openai"
-        or result.get("approvalPolicy") != policy.approval_policy
-        or result.get("approvalsReviewer") != "user"
-        or not _active_permission_profile_matches(
+    matches = {
+        "working folder": result.get("cwd") == str(expected_cwd),
+        "model": result.get("model") == expected_model,
+        "model provider": result.get("modelProvider") == "openai",
+        "approval policy": result.get("approvalPolicy") == policy.approval_policy,
+        "approvals reviewer": result.get("approvalsReviewer") == "user",
+        "permission profile": _active_permission_profile_matches(
             result.get("activePermissionProfile"), policy
-        )
-        or not _sandbox_matches(
+        ),
+        "sandbox": _sandbox_matches(
             result.get("sandbox"), policy, workspace=expected_cwd
-        )
-        or not _thread_environment_matches(thread, expected_cwd)
-        or not _instruction_sources_match(
+        ),
+        "chat environment": _thread_environment_matches(thread, expected_cwd),
+        "instruction sources": _instruction_sources_match(
             result.get("instructionSources", []), expected_cwd
-        )
-    ):
-        raise RuntimeProtocolMismatchError()
+        ),
+    }
+    mismatched = [name for name, matched in matches.items() if not matched]
+    if mismatched:
+        raise RuntimeProtocolMismatchError(*mismatched)
     return thread_id
 
 
 def validate_turn_result(result: object) -> tuple[str, str, dict[str, Any]]:
     if not isinstance(result, dict):
-        raise RuntimeProtocolMismatchError()
+        raise RuntimeProtocolMismatchError("reply")
     turn = result.get("turn")
     turn_id = turn.get("id") if isinstance(turn, dict) else None
     status = turn.get("status") if isinstance(turn, dict) else None
@@ -100,7 +105,7 @@ def validate_turn_result(result: object) -> tuple[str, str, dict[str, Any]]:
         "interrupted",
         "failed",
     }:
-        raise RuntimeProtocolMismatchError()
+        raise RuntimeProtocolMismatchError("turn ID or status")
     assert isinstance(turn_id, str)
     assert isinstance(status, str)
     assert isinstance(turn, dict)

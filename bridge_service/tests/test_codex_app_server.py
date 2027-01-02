@@ -1407,6 +1407,39 @@ def test_remote_error_is_mapped_to_typed_exception(fake_server: FakeAppServer) -
         client.close()
 
 
+@pytest.mark.parametrize(
+    ("method", "log_wording"),
+    [
+        ("thread/start", "no access for [removed]"),
+        ("thread/resume", "no access for [removed]"),
+        ("thread/unsubscribe", "no access for [removed]"),
+        ("turn/start", "no access for [removed]"),
+        ("remote/fail", ""),
+    ],
+)
+def test_only_a_rejected_run_start_keeps_a_redacted_reason_for_the_log(
+    fake_server: FakeAppServer, method: str, log_wording: str
+) -> None:
+    module = _load_module()
+    fake_server.configure(
+        responses={
+            method: {
+                "mode": "error",
+                "error": {"code": -32600, "message": "no access for private@example.test"},
+            }
+        }
+    )
+    client = _client(module, fake_server)
+    client.start()
+    try:
+        with pytest.raises(module.AppServerRemoteError) as error:
+            client.request(method)
+        assert error.value.log_wording == log_wording
+        assert "no access" not in str(error.value) + repr(error.value)
+    finally:
+        client.close()
+
+
 def test_initialize_timeout_is_typed_and_close_stops_retries(
     fake_server: FakeAppServer,
 ) -> None:

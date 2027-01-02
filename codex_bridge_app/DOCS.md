@@ -37,6 +37,20 @@ When the check fails, the App log names the step that failed and how long the
 check had run. If it says the time limit was reached, the host was probably too
 slow or too busy: give Home Assistant more processor time, then restart the App.
 
+Each run that fails adds one line to the App log, starting `Codex run failed`.
+For example:
+
+```text
+Codex run failed after 30.1 seconds while starting Codex for the chat: start.timed_out (AppServerTimeoutError, thread/start)
+```
+
+It gives how long the run took, how far it got and the kind of error. For
+start-up and service errors it also quotes Codex's own reason. The Bridge
+removes what it recognises as credentials, email and network addresses, long
+identifiers and file paths, but the reason can still repeat part of a setting
+or a request, so read the line before you share it. The chat itself shows only
+a fixed message for that kind of failure.
+
 The panel's workspace terminal uses the same file and network boundary. It is
 administrator-only and temporarily excludes Codex runs and other workspace
 mutations. It never becomes a host shell, including in a host-access chat. See

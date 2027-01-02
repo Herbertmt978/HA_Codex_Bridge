@@ -9,7 +9,7 @@ from types import SimpleNamespace
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from codex_bridge_service import assist_timing
+from codex_bridge_service import app_log, assist_timing
 from codex_bridge_service.assist_mcp import isolation_config
 from codex_bridge_service.assist_timing import AssistTimer
 from codex_bridge_service.routes import task_actions
@@ -57,7 +57,7 @@ def _drain() -> None:
     """Wait for the log writer with a deadline rather than an unbounded join."""
 
     deadline = time.monotonic() + 5
-    while assist_timing._LINES.unfinished_tasks:
+    while app_log._LINES.unfinished_tasks:
         assert time.monotonic() < deadline, "timing log writer stalled"
         time.sleep(0.01)
 
@@ -76,7 +76,7 @@ def test_report_never_raises_or_blocks_on_a_broken_log(monkeypatch, capsys) -> N
         failures.append(True)
         raise BrokenPipeError()
 
-    monkeypatch.setattr(assist_timing, "print", broken, raising=False)
+    monkeypatch.setattr(app_log, "print", broken, raising=False)
     timer = AssistTimer(_Clock())
     timer.report("completed")
     _drain()
@@ -91,7 +91,7 @@ def test_report_swallows_a_failure_to_queue(monkeypatch) -> None:
     def failing(_line):
         raise RuntimeError("cannot start thread")
 
-    monkeypatch.setattr(assist_timing, "_queue_line", failing)
+    monkeypatch.setattr(assist_timing, "queue_line", failing)
     AssistTimer(_Clock()).report("completed")
 
 
@@ -100,8 +100,8 @@ def test_a_stopped_writer_is_replaced(monkeypatch, capsys) -> None:
     stopped.start()
     stopped.join()
     # A private queue, so only a newly started writer can deliver this line.
-    monkeypatch.setattr(assist_timing, "_LINES", queue.Queue(maxsize=64))
-    monkeypatch.setattr(assist_timing, "_writer", stopped)
+    monkeypatch.setattr(app_log, "_LINES", queue.Queue(maxsize=64))
+    monkeypatch.setattr(app_log, "_writer", stopped)
     timer = AssistTimer(_Clock())
     timer.report("interrupted")
     _drain()
@@ -111,7 +111,7 @@ def test_a_stopped_writer_is_replaced(monkeypatch, capsys) -> None:
 def test_full_log_queue_drops_the_line(monkeypatch) -> None:
     full = queue.Queue(maxsize=1)
     full.put_nowait("waiting")
-    monkeypatch.setattr(assist_timing, "_LINES", full)
+    monkeypatch.setattr(app_log, "_LINES", full)
     started = time.monotonic()
     AssistTimer(_Clock()).report("completed")
     assert time.monotonic() - started < 0.1
