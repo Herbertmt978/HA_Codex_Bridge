@@ -22,7 +22,7 @@ test = [
   "pytest>=9.2.0",
   "pytest-asyncio>=1.5.0",
   "PyYAML>=6.0.3,<7",
-  "types-jsonschema>=4.26.0.20261224",
+  "types-jsonschema>=4.26.0.20261230",
 ]
 
 [build-system]
