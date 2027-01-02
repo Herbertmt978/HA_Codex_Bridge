@@ -33,6 +33,10 @@ The App checks its sandbox at startup. If readiness reports
 `sandbox_unavailable`, collect redacted logs and use [Support](../SUPPORT.md).
 Do not disable AppArmor, add container privileges or broaden mounts.
 
+When the check fails, the App log names the step that failed and how long the
+check had run. If it says the time limit was reached, the host was probably too
+slow or too busy: give Home Assistant more processor time, then restart the App.
+
 The panel's workspace terminal uses the same file and network boundary. It is
 administrator-only and temporarily excludes Codex runs and other workspace
 mutations. It never becomes a host shell, including in a host-access chat. See
