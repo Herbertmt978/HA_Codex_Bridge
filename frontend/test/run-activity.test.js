@@ -264,6 +264,25 @@ describe("run activity view model", () => {
     expect(JSON.stringify(model)).not.toContain("/private/");
   });
 
+  it.each([
+    ["start.timed_out", "Codex took too long to start. Try again. The App log has the details."],
+    ["start.failed", "Codex could not start the turn. The App log has the details."],
+    ["model.not_found", "The selected Codex model was not found. Choose another model."],
+    ["run.timed_out", "The Codex turn timed out."],
+    ["stale_context", "A selected workspace file changed or moved before dispatch. Refresh the excerpt and send again."],
+    ["chat_context_expired", "The previous chat context is no longer valid. Review or remove it, then send again."],
+    ["constructor", "Codex could not complete the turn."],
+    [undefined, "Codex could not complete the turn."],
+  ])("names the reason for a run that failed with %s", (failureType, message) => {
+    const model = getRunActivityViewModel(
+      { status: "error", active_run_id: null },
+      [event(1, "run.failed", { error: "private /data/path", failure_type: failureType })],
+    );
+
+    expect(model.failureMessage).toBe(message);
+    expect(JSON.stringify(model)).not.toContain("/data/path");
+  });
+
   it("keeps a durable interrupted event authoritative over a coarse error snapshot", () => {
     const model = getRunActivityViewModel(
       { status: "error", active_run_id: null, last_error: "private runtime detail" },

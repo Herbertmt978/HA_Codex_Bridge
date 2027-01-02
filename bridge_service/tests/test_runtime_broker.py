@@ -4636,6 +4636,7 @@ def test_total_run_deadline_includes_queue_wait_and_active_time(
             assert thread_record.status == "idle"
         elif terminal_event.event_type == "run.failed":
             assert terminal_event.payload.get("error") == "The Codex turn timed out."
+            assert terminal_event.payload.get("failure_type") == "run.timed_out"
             assert thread_record.status == "error"
         else:
             assert len(turn_start_timeouts) == 1

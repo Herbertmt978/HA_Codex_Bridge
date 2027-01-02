@@ -392,32 +392,62 @@ function assistantState(events, runId) {
     : latest?.event_type === "message.completed" ? "complete" : "idle";
 }
 
+// The Bridge sends a type for each way a run can fail. Each one needs a message
+// here, or the panel hides the reason behind the general message.
 const SAFE_FAILURE_MESSAGES = Object.freeze({
+  stale_context: "A selected workspace file changed or moved before dispatch. Refresh the excerpt and send again.",
   stale_goal: "The accepted goal changed or was paused/cancelled before this turn started. Review the goal and send the retained prompt again.",
   "auth.expired": "Codex sign-in expired. Start a new sign-in from Home Assistant.",
   "context.window_exceeded": "The Codex conversation context is full.",
+  "host_access.unavailable": "Host Access could not be used for this run. Check Host Access in Settings, then try again.",
+  "interaction.expired": "A Codex approval or question timed out.",
+  "interaction.mcp_ended": "An MCP question expired or its server or account changed.",
+  "limits.api_key_spend": "The API key has reached its spend limit.",
   "limits.exhausted": "Codex usage limits have been reached.",
+  "limits.gateway_spend": "The gateway has reached its spend limit.",
+  "limits.organization_spend": "The API organisation has reached its spend limit.",
+  "limits.project_spend": "The API project has reached its spend limit.",
+  "limits.rate": "Codex is receiving too many requests. Wait a moment, then try again.",
+  "model.not_found": "The selected Codex model was not found. Choose another model.",
   "model.unsupported": "The selected Codex model is not supported.",
   "network.http_connection_failed": "Codex could not connect to the service.",
   "network.response_stream_connection_failed": "Codex could not connect to the response stream.",
   "network.response_stream_disconnected": "The Codex response stream disconnected before completion.",
   "network.response_stream_retry_exhausted": "Codex could not recover the response stream after several attempts.",
+  "policy.bio": "Codex could not complete this request because of its biology safety policy.",
   "policy.cyber": "Codex could not complete this request because of its safety policy.",
+  "policy.inference_hook_denied": "Your ChatGPT workspace's rules refused this request.",
+  "policy.misalignment": "Codex stopped because a safety check flagged what it was doing.",
+  "policy.too_many_denials": "Codex stopped because too many of its actions were refused.",
   "request.invalid": "Codex could not process this request.",
   "run.failed": "Codex could not complete the turn.",
   "run.orphaned": "Bridge restarted while this run was active.",
+  "run.response_undelivered": "Codex could not receive a required response.",
+  "run.timed_out": "The Codex turn timed out.",
+  "run.too_many_callbacks": "Codex sent too many callbacks before the turn was identified.",
   "sandbox.error": "The Codex sandbox could not complete the turn.",
+  "service.flex_unavailable": "Codex has no flex capacity right now. Try again later.",
   "service.internal_error": "The Codex service encountered an internal error.",
   "service.overloaded": "The Codex service is temporarily overloaded.",
+  "service.policy_capacity_unavailable": "Codex has no capacity for this kind of request right now. Try again later.",
   "session.budget_exhausted": "The Codex session budget has been reached.",
+  "start.failed": "Codex could not start the turn. The App log has the details.",
+  "start.rejected": "Codex refused to start the turn. The App log has the reason.",
+  "start.timed_out": "Codex took too long to start. Try again. The App log has the details.",
+  "start.unavailable": "Codex was not available to start the turn. Try again. The App log has the details.",
+  "start.unexpected_settings": "Codex did not start with the settings the Bridge asked for, so the run was stopped. The App log names them.",
   "thread.rollback_failed": "Codex could not restore the conversation after the turn failed.",
   "turn.not_steerable": "The active Codex turn cannot accept this follow-up yet.",
 });
+const CHAT_CONTEXT_FAILURE = "The previous chat context is no longer valid. Review or remove it, then send again.";
 
 export function getSafeRunFailureMessage(event) {
   if (event?.event_type !== "run.failed") return "";
   const failureType = safeText(eventPayload(event).failure_type, 96);
-  return SAFE_FAILURE_MESSAGES[failureType] || SAFE_FAILURE_MESSAGES["run.failed"];
+  if (failureType.startsWith("chat_context_")) return CHAT_CONTEXT_FAILURE;
+  return Object.hasOwn(SAFE_FAILURE_MESSAGES, failureType)
+    ? SAFE_FAILURE_MESSAGES[failureType]
+    : SAFE_FAILURE_MESSAGES["run.failed"];
 }
 
 function runFailureMessage(events, runId) {
