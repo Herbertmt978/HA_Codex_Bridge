@@ -48,6 +48,11 @@ updates:
       - dependency-name: "gazetteer-matcher"
         versions:
           - ">=1.1.1"
+      # Home Assistant 2026.12.4, which the test fixture pins, requires
+      # home-assistant-intents==2026.12.1. Raise this bound with the fixture.
+      - dependency-name: "home-assistant-intents"
+        versions:
+          - ">=2026.12.2"
 
   - package-ecosystem: pip
     directory: "/bridge_service"
