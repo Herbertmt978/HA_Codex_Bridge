@@ -238,7 +238,7 @@ jobs:
         id: create-update-pr
         if: steps.updater-credentials.outputs.available == 'true'
         # v8.1.1 owns branch reuse, signed-off commits, and PR lifecycle.
-        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # zizmor: ignore[superfluous-actions]
+        uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # zizmor: ignore[superfluous-actions]
         with:
           add-paths: |
             bridge_service/src/codex_bridge_service/codex_app_server_contract.json
