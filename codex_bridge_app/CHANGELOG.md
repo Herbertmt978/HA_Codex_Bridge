@@ -2,6 +2,16 @@
 
 All notable App changes are recorded here.
 
+## 1.13.38
+
+- Pairs with Integration and panel 1.13.38. Update both the App and the Integration, then restart Home Assistant and reload the panel.
+- Says why a chat run failed. Each failed run now adds one line to the App log, starting `Codex run failed`, with how long it took, how far it got and the kind of error. For start-up and service errors the line also quotes Codex's own reason. The Bridge removes credentials, addresses and file paths that it recognises, but read the line before you share it ([#429](https://github.com/Herbertmt978/HA_Codex_Bridge/issues/429)).
+- Names more causes in the chat. Failed starts, time-outs, a missing model, rate and spend limits and several other errors all showed `Codex could not complete the turn.` Each now has its own message.
+- Updates FastAPI to `0.170.6` and the panel's KaTeX to `0.19.5`.
+- Bundles the Sigstore-verified Codex runtime `0.180.0`.
+- Keeps model and reasoning-level choices dynamically discovered from that runtime.
+- Bundles Bridge `0.20.1` without changing its Integration API compatibility.
+
 ## 1.13.37
 
 - Pairs with Integration and panel 1.13.37. Update both the App and the Integration, then restart Home Assistant and reload the panel.

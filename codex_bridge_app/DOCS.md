@@ -165,7 +165,7 @@ and limits.
 
 ## Updates and recovery
 
-This release pairs App, Integration and panel `1.13.37`, with Bridge `0.20.1` and
+This release pairs App, Integration and panel `1.13.38`, with Bridge `0.20.1` and
 Codex `0.180.0`, and the Integration requires Home Assistant `2026.9.0` or later.
 Update the App through Supervisor and the Integration through
 the Marketplace, then restart Home Assistant and reload the panel after an Integration
