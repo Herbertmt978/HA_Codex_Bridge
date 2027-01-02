@@ -1,11 +1,18 @@
 """An HA shortcut must never renew authority or overwrite a changed MCP binding."""
 
+from contextlib import asynccontextmanager
 from copy import deepcopy
 import asyncio
 from datetime import timedelta
+import json
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
+import aiohttp
+from aiohttp import web
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 import pytest
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
 from homeassistant.config_entries import HANDLERS, ConfigEntryDisabler, ConfigEntryState
@@ -13,7 +20,14 @@ from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant.common import MockConfigEntry, MockModule, mock_integration, mock_platform
 
-from custom_components.codex_bridge.bridge_api import BridgeApiError
+from codex_bridge_service.mcp_manager import (
+    McpCredentialBindingConflictError,
+    McpManager,
+    McpNotFoundError,
+    McpUnavailableError,
+)
+from codex_bridge_service.routes.mcp import router as app_mcp_router
+from custom_components.codex_bridge.bridge_api import BridgeApiClient, BridgeApiError
 from custom_components.codex_bridge.const import CONNECTION_TYPE_SUPERVISOR
 from custom_components.codex_bridge.ha_mcp_shortcut import (
     ACCESS_TOKEN_EXPIRATION,
@@ -816,3 +830,105 @@ async def test_journal_rejects_unexpected_endpoint(shortcut, url):
     record["record"]["url"] = url
     with pytest.raises(ValueError):
         _parse_record(record, DEFAULT_URL)
+
+
+# The tests above hand the grant owner a ready-made error. The ones below send the
+# App's own refusal through its route, HTTP, the Integration client and the problem
+# parser, so a refusal the parser renames on the way cannot pass unnoticed.
+
+_BRIDGE_TOKEN = "synthetic-private-bridge-token-0123456789abcdef"
+_READY_FIXTURE = Path(__file__).parents[2] / "fixtures" / "ready_v1.json"
+
+
+class _AppHoldingOneServer(McpManager):
+    """Stand in for the App's saved server: decide as its guard does, with its own errors."""
+
+    def __init__(self, name, token):
+        # No Codex runtime is started; only the two guarded calls are answered.
+        self.saved = {name: (DEFAULT_URL, _fingerprint(token))}
+        self.removals = []
+
+    def replace_credential(self, name, authentication=None, **_guard):
+        raise McpUnavailableError()
+
+    def remove_server(self, name, *, expected_url=None, expected_token_sha256=None):
+        self.removals.append(expected_token_sha256)
+        if name not in self.saved:
+            raise McpNotFoundError()
+        if self.saved[name] != (expected_url, expected_token_sha256):
+            raise McpCredentialBindingConflictError()
+        del self.saved[name]
+
+
+async def _run_in_place(func, *args, **_options):
+    """Run the App's route without a worker thread, which Home Assistant's test cleanup rejects."""
+    return func(*args)
+
+
+@asynccontextmanager
+async def _client_over_app_routes(bridge_server_factory, manager):
+    """Give a real Integration client the App's real MCP routes over HTTP."""
+    app = FastAPI()
+    app.include_router(app_mcp_router)
+    app.state.auth_token = _BRIDGE_TOKEN
+    app.state.storage = SimpleNamespace(runtime_profile="home_assistant")
+    app.state.mcp_manager = manager
+    ready = json.loads(_READY_FIXTURE.read_text(encoding="utf-8"))
+    ready["capabilities"] += ["mcp_credentials_v1", "mcp_credential_binding_v1"]
+
+    async def handler(request):
+        if request.path == "/ready":
+            return web.json_response(ready)
+        sent = {key: request.headers[key] for key in ("Authorization", "Content-Type", "X-Codex-Bridge-Api")
+                if key in request.headers}
+        answer = TestClient(app).request(request.method, request.path, content=await request.read(), headers=sent)
+        kind = answer.headers.get("content-type")
+        return web.Response(status=answer.status_code, body=answer.content,
+                            headers={"Content-Type": kind} if kind else None)
+
+    server = await bridge_server_factory(handler)
+    with patch("anyio.to_thread.run_sync", _run_in_place):
+        async with aiohttp.ClientSession() as session:
+            client = BridgeApiClient(session, str(server.make_url("")), _BRIDGE_TOKEN)
+            await client.async_ready()
+            yield client
+
+
+async def test_rotation_the_app_cannot_take_is_cleaned_up_over_the_real_wire(shortcut, bridge_server_factory):
+    case = shortcut
+    name = await _connect(case)
+    app = _AppHoldingOneServer(name, "synthetic.jwt.initial")
+    async with _client_over_app_routes(bridge_server_factory, app) as client:
+        case.helper.client = client
+        with pytest.raises(HaMcpShortcutError, match="administrator authorisation"):
+            await case.helper.async_refresh()
+    # The App never took the new token, so it refuses that digest and accepts the old one.
+    assert app.removals == [_fingerprint("synthetic.jwt.rotated"), _fingerprint("synthetic.jwt.initial")]
+    assert app.saved == {}
+    assert case.tokens == {}
+    assert case.store.saved == {"record": None}
+
+
+@pytest.mark.parametrize(("held", "server_kept"), [
+    ("synthetic.jwt.initial", False),          # the App still holds the revoked bearer
+    ("synthetic-manual-replacement", True),    # an administrator replaced it by hand
+])
+async def test_journal_left_mid_cleanup_finishes_over_the_real_wire(
+    shortcut, bridge_server_factory, held, server_kept,
+):
+    case = shortcut
+    name = await _connect(case)
+    pending = _fingerprint("synthetic.jwt.pending")
+    case.tokens.clear()
+    case.user.refresh_tokens.clear()
+    case.store.saved["record"].update(
+        state="disconnecting", pending_fingerprint=pending, pending_expires_at=2000000000,
+    )
+    app = _AppHoldingOneServer(name, held)
+    async with _client_over_app_routes(bridge_server_factory, app) as client:
+        case.helper.client = client
+        await case.helper.async_setup()
+        assert (await case.helper.async_status())["state"] == "not_connected"
+    assert app.removals == [pending, _fingerprint("synthetic.jwt.initial")]
+    assert (name in app.saved) is server_kept
+    assert case.store.saved == {"record": None}
