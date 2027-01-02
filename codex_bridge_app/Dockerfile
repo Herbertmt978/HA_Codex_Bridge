@@ -6,7 +6,7 @@ ARG BUILD_ARCH=amd64
 LABEL \
     io.hass.type="app" \
     io.hass.arch="${BUILD_ARCH}" \
-    io.hass.version="1.13.36"
+    io.hass.version="1.13.37"
 
 COPY requirements-runtime.txt /tmp/requirements-runtime.txt
 COPY runtime-site-packages/ /tmp/runtime-site-packages/
@@ -83,7 +83,7 @@ EXPOSE 8766
 
 ENTRYPOINT ["/usr/local/bin/codex-app-entrypoint"]
 
-ENV CODEX_BRIDGE_APP_VERSION="1.13.36" \
+ENV CODEX_BRIDGE_APP_VERSION="1.13.37" \
     CODEX_BRIDGE_VERSION="0.20.1" \
     CODEX_BRIDGE_CODEX_VERSION="0.180.0" \
     CODEX_BRIDGE_ARCH="${BUILD_ARCH}" \

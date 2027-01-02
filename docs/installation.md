@@ -3,8 +3,8 @@
 ## Status before you start
 
 You need both the Marketplace Integration and the Supervisor App. The Integration
-adds the panel; the App runs Codex. This release pairs App `1.13.35`, Integration
-and panel `1.13.35`, with Bridge `0.20.1` and Codex `0.179.0`.
+adds the panel; the App runs Codex. This release pairs App `1.13.37`, Integration
+and panel `1.13.37`, with Bridge `0.20.1` and Codex `0.180.0`.
 
 Install versions available on the
 [Releases page](https://github.com/Herbertmt978/HA_Codex_Bridge/releases/latest).
