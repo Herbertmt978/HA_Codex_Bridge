@@ -9,7 +9,7 @@ pytest-timeout==2.4.0
 # Keep these aligned with the HA version selected by the test fixture.
 gazetteer-matcher==1.1.0
 hassil==3.13.1
-home-assistant-intents==2026.12.1
+home-assistant-intents==2026.12.28
 
 # The Integration is checked with mypy --strict against the fixture's Home
 # Assistant release, matching the Platinum strict-typing rule.
