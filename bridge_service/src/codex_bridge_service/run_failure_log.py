@@ -51,10 +51,12 @@ _URL = re.compile(r"\b([A-Za-z][A-Za-z0-9+.-]{1,15})://([^\s\"'<>\\]+)")
 # A settings error shows the line it could not read, as in `5 | name = "value"`.
 _SOURCE_LINE = re.compile(r"(?m)^[ \t]{0,8}\d{0,6}[ \t]{0,8}\|[^\n]*$")
 _AUTH_SCHEME = re.compile(r"(?i)\b(?:bearer|basic|digest)\s{1,4}[^\s\"',;}]+")
-# Quoting can be nested or broken, so the whole rest of the line goes.
+# Quoting can be nested or broken and a value can start on a later line, so
+# everything after the name goes.
 _NAMED_SECRET = re.compile(
-    r"(?i)([\w-]{0,40}(?:token|secret|password|passwd|api[-_ ]?key|capability|"
-    r"cookie|credential|authorization)[\w-]{0,40})\\{0,8}[\"']?\s{0,4}[:=][^\n]*"
+    r"(?is)([\w-]{0,40}(?:token|secret|password|passwd|passphrase|pwd|"
+    r"(?:api|private)[-_ ]?key|capability|cookie|credential|authorization)"
+    r"[\w-]{0,40})[\\\"'\s]*[:=].*"
 )
 _KEY_PREFIX = re.compile(
     r"\b(?:sk|pk|rk|sess|gh[a-z]|github_pat|xox[a-z])[-_][A-Za-z0-9_*.\-]{6,}"
