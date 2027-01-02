@@ -67,6 +67,8 @@ class _ScriptedClient:
         self.wait = deque(wait)
         self.replay_after: list[int] = []
         self.wait_after: list[int] = []
+        self.checked: list[int] = []
+        self.held: dict | None = None
         self.blocked = asyncio.Event()
 
     async def _next(self, queue: deque, *, after: int):
@@ -78,7 +80,11 @@ class _ScriptedClient:
         self.blocked.set()
         await asyncio.Event().wait()
 
-    async def async_replay_events(self, *, after: int):
+    async def async_replay_events(self, *, after: int, limit: int | None = None):
+        if limit == 1:
+            # The journal still holds the event at the saved cursor.
+            self.checked.append(after + 1)
+            return _batch(self.held or _event(after + 1))
         self.replay_after.append(after)
         return await self._next(self.replay, after=after)
 
@@ -260,8 +266,11 @@ async def test_cursor_load_and_save_resume_the_single_global_stream() -> None:
     await asyncio.wait_for(client.blocked.wait(), 1)
     await broker.async_close()
 
+    assert client.checked == [4]
     assert client.replay_after == [4]
-    assert {"cursor": 5} in [call.args[0] for call in store.async_save.await_args_list]
+    assert {"cursor": 5, "event_id": "evt_5"} in [
+        call.args[0] for call in store.async_save.await_args_list
+    ]
 
 
 async def test_heartbeat_is_forwarded_without_rewriting_an_unchanged_cursor() -> None:
@@ -302,6 +311,18 @@ async def test_remote_expired_cursor_emits_snapshot_and_never_regresses_cursor()
         "reason": "journal_compacted",
         "scope": "global",
     }
+    await broker.async_close()
+
+
+async def test_unreadable_event_at_the_saved_cursor_does_not_stop_the_stream() -> None:
+    client = _ScriptedClient(replay=[_batch(_event(6))])
+    client.held = {**_event(5), "scope": "unknown"}
+    broker = EventBroker(client, initial_cursor=5)
+    subscription = broker.subscribe(after=5)
+
+    await broker.async_start()
+
+    assert (await asyncio.wait_for(subscription.get(), 1))["event"].cursor == 6
     await broker.async_close()
 
 

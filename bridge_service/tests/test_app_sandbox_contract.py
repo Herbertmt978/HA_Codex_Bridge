@@ -10,6 +10,7 @@ Task 21 sandbox boundary is installed.
 from __future__ import annotations
 
 import ast
+from collections.abc import Callable
 import ctypes
 import errno
 import hashlib
@@ -22,11 +23,14 @@ import re
 import runpy
 import stat
 import struct
+import subprocess
 import sys
 import types
 import tomllib
 
 import pytest
+
+from codex_bridge_service import codex_app_server
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1184,6 +1188,283 @@ def test_bridge_profile_rejects_child_symlink_resolving_outside_workspace(
     assert not namespace["_writable_roots_within_workspace"](
         [str(child_link)], workspace=real_workspace
     )
+
+
+_WORKER_ARGUMENTS = {
+    "private_sentinel": "private",
+    "auth_sentinel": "auth",
+    "outside_sentinel": "outside",
+    "sibling_sentinel": "sibling",
+    "runtime_sentinel": "runtime",
+    "expected_profile": "profile",
+}
+
+
+def _run_self_test_worker(
+    namespace: dict[str, object],
+    monkeypatch: pytest.MonkeyPatch,
+    workspace: Path,
+    request: Callable[[str, dict[str, object]], object],
+) -> int:
+    """Run the real worker entry point against a stand-in Codex client."""
+
+    class FakeClient:
+        def __init__(self, **_options: object) -> None:
+            pass
+
+        def start(self) -> None:
+            request("initialize", {})
+
+        def request(
+            self, method: str, params: dict[str, object], **_options: object
+        ) -> object:
+            return request(method, params)
+
+        def close(self) -> None:
+            pass
+
+    monkeypatch.setattr(codex_app_server, "CodexAppServerClient", FakeClient)
+    monkeypatch.setattr(os, "geteuid", lambda: 1000, raising=False)
+    monkeypatch.setattr(os, "getegid", lambda: 1000, raising=False)
+    monkeypatch.delenv("SUPERVISOR_TOKEN", raising=False)
+    monkeypatch.chdir(workspace)
+    worker_globals = namespace["_worker"].__globals__
+    monkeypatch.setitem(
+        worker_globals,
+        "pwd",
+        types.SimpleNamespace(getpwnam=lambda _name: types.SimpleNamespace(pw_uid=1000)),
+    )
+    monkeypatch.setitem(
+        worker_globals,
+        "grp",
+        types.SimpleNamespace(getgrnam=lambda _name: types.SimpleNamespace(gr_gid=1000)),
+    )
+    monkeypatch.setitem(worker_globals, "_remove_attestation", lambda: None)
+    flags = [
+        value
+        for name, item in _WORKER_ARGUMENTS.items()
+        for value in (f"--{name.replace('_', '-')}", item)
+    ]
+    return namespace["main"](["--worker", "--workspace", str(workspace), *flags])
+
+
+def _healthy_codex(namespace: dict[str, object]) -> Callable[..., object]:
+    def respond(method: str, params: dict[str, object]) -> object:
+        if method == "permissionProfile/list":
+            return {
+                "data": [
+                    *(
+                        {"id": name, "allowed": True}
+                        for name in namespace["MANAGED_PERMISSION_PROFILES"]
+                    ),
+                    *(
+                        {"id": name, "allowed": False}
+                        for name in namespace["BUILT_IN_PERMISSION_PROFILES"]
+                    ),
+                ]
+            }
+        if method == "thread/start":
+            profile = params["config"]["default_permissions"]
+            sandbox: dict[str, object] = {"type": "readOnly", "networkAccess": False}
+            if profile == "ha_bridge":
+                sandbox = {
+                    "type": "workspaceWrite",
+                    "writableRoots": [],
+                    "networkAccess": False,
+                    "excludeSlashTmp": True,
+                    "excludeTmpdirEnvVar": True,
+                }
+            return {
+                "approvalPolicy": "on-request",
+                "approvalsReviewer": "user",
+                "thread": {"ephemeral": True},
+                "activePermissionProfile": {"id": profile, "extends": None},
+                "sandbox": sandbox,
+            }
+        if method == "command/exec":
+            checks = dict.fromkeys(namespace["PROBE_CHECKS"], True)
+            probe = {"schema_version": 1, "checks": checks}
+            return {"exitCode": 0, "stdout": json.dumps(probe), "stderr": ""}
+        return None
+
+    return respond
+
+
+def _run_root_side(
+    namespace: dict[str, object],
+    monkeypatch: pytest.MonkeyPatch,
+    outcome: subprocess.CompletedProcess[bytes] | Exception,
+) -> int:
+    """Run main() with a fixed worker outcome in place of the privileged set-up."""
+
+    def run(*_args: object, **_options: object) -> subprocess.CompletedProcess[bytes]:
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    def root() -> int:
+        paths = {name: Path(item) for name, item in _WORKER_ARGUMENTS.items()}
+        paths["expected_profile"] = "profile"
+        namespace["_run_worker"](workspace=Path("workspace"), **paths)
+        return 0
+
+    monkeypatch.setattr(subprocess, "run", run)
+    main_globals = namespace["main"].__globals__
+    monkeypatch.setitem(main_globals, "_root", root)
+    monkeypatch.setitem(main_globals, "_remove_attestation", lambda: None)
+    return namespace["main"]([])
+
+
+def test_self_test_root_accepts_exactly_what_a_healthy_worker_reports(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    namespace = _sandbox_self_test_namespace(monkeypatch)
+
+    assert (
+        _run_self_test_worker(
+            namespace, monkeypatch, tmp_path, _healthy_codex(namespace)
+        )
+        == 0
+    )
+    worker = capsys.readouterr()
+    assert worker.err.encode() == namespace["WORKER_PROGRESS"]
+
+    completed = subprocess.CompletedProcess(
+        [], 0, stdout=worker.out.encode(), stderr=worker.err.encode()
+    )
+    root = _sandbox_self_test_namespace(monkeypatch)
+    assert _run_root_side(root, monkeypatch, completed) == 0
+    assert capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize(
+    ("method", "occurrence", "step"),
+    [
+        ("initialize", 1, "starting Codex"),
+        ("permissionProfile/list", 1, "reading the permission profiles"),
+        ("thread/start", 1, "checking the Observe profile"),
+        ("thread/start", 2, "checking the Bridge profile"),
+        ("command/exec", 1, "running the sandbox probe"),
+    ],
+)
+@pytest.mark.parametrize("timed_out", [False, True])
+def test_self_test_log_names_the_step_that_failed(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    method: str,
+    occurrence: int,
+    step: str,
+    timed_out: bool,
+) -> None:
+    namespace = _sandbox_self_test_namespace(monkeypatch)
+    healthy = _healthy_codex(namespace)
+    clock = types.SimpleNamespace(now=100.0)
+    monkeypatch.setitem(
+        namespace["main"].__globals__,
+        "time",
+        types.SimpleNamespace(monotonic=lambda: clock.now),
+    )
+    seen: list[str] = []
+
+    def respond(called: str, params: dict[str, object]) -> object:
+        seen.append(called)
+        if called == method and seen.count(called) == occurrence:
+            clock.now += 60 if timed_out else 5
+            raise RuntimeError("private detail from Codex")
+        return healthy(called, params)
+
+    assert _run_self_test_worker(namespace, monkeypatch, tmp_path, respond) == 1
+    worker = capsys.readouterr()
+    assert worker.out == ""
+    failed = subprocess.CompletedProcess(
+        [], 1, stdout=b"", stderr=worker.err.encode()
+    )
+
+    root = _sandbox_self_test_namespace(monkeypatch)
+    assert _run_root_side(root, monkeypatch, failed) == 1
+    reason = "the time limit was reached" if timed_out else "the step did not succeed"
+    assert capsys.readouterr().err == (
+        f"Codex sandbox self-test failed after 0 seconds while {step}: {reason}.\n"
+    )
+
+
+def test_self_test_log_names_the_step_when_the_whole_check_runs_out_of_time(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    namespace = _sandbox_self_test_namespace(monkeypatch)
+    expired = subprocess.TimeoutExpired(["worker"], 180, stderr=b"load\n")
+
+    assert _run_root_side(namespace, monkeypatch, expired) == 1
+    assert capsys.readouterr().err == (
+        "Codex sandbox self-test failed after 0 seconds while loading the Bridge "
+        "client: the time limit was reached.\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("returncode", "extra", "step"),
+    [
+        (0, b"warning: private detail\n", "running the sandbox probe"),
+        (1, b"", "running the sandbox probe"),
+    ],
+)
+def test_self_test_rejects_and_never_logs_unexpected_worker_output(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    returncode: int,
+    extra: bytes,
+    step: str,
+) -> None:
+    namespace = _sandbox_self_test_namespace(monkeypatch)
+    checks = dict.fromkeys(namespace["PROBE_CHECKS"], True)
+    stdout = json.dumps({"schema_version": 1, "checks": checks}).encode()
+    result = subprocess.CompletedProcess(
+        [], returncode, stdout=stdout, stderr=namespace["WORKER_PROGRESS"] + extra
+    )
+
+    assert _run_root_side(namespace, monkeypatch, result) == 1
+    error = capsys.readouterr().err
+    assert step in error
+    assert "private detail" not in error
+
+
+@pytest.mark.parametrize(
+    "stderr", [b"", None, b"Traceback: private detail\n", b"probe\nload\n", b"\xff\n"]
+)
+def test_self_test_ignores_steps_it_does_not_expect(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    stderr: bytes | None,
+) -> None:
+    namespace = _sandbox_self_test_namespace(monkeypatch)
+    result = subprocess.CompletedProcess([], 1, stdout=b"", stderr=stderr)
+
+    assert _run_root_side(namespace, monkeypatch, result) == 1
+    assert capsys.readouterr().err == (
+        "Codex sandbox self-test failed after 0 seconds while starting the test "
+        "process: the step did not succeed.\n"
+    )
+
+
+def test_self_test_limits_leave_room_for_each_step() -> None:
+    namespace_text = SANDBOX_SELF_TEST.read_text(encoding="utf-8")
+    limits = {
+        name: int(value)
+        for name, value in re.findall(
+            r"(?m)^([A-Z_]+_LIMIT_SECONDS) = (\d+)$", namespace_text
+        )
+    }
+
+    assert limits["WORKER_LIMIT_SECONDS"] > max(
+        limits["CODEX_START_LIMIT_SECONDS"],
+        limits["PROFILE_LIMIT_SECONDS"],
+        limits["PROBE_LIMIT_SECONDS"] + 15,
+    )
+    # Issue 418: a slow host needed 73 seconds before the schema fix.
+    assert limits["WORKER_LIMIT_SECONDS"] >= 120
 
 
 def test_init_invokes_self_test_and_preserves_fatal_readiness_on_failure() -> None:

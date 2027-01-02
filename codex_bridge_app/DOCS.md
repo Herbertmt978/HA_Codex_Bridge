@@ -33,6 +33,10 @@ The App checks its sandbox at startup. If readiness reports
 `sandbox_unavailable`, collect redacted logs and use [Support](../SUPPORT.md).
 Do not disable AppArmor, add container privileges or broaden mounts.
 
+When the check fails, the App log names the step that failed and how long the
+check had run. If it says the time limit was reached, the host was probably too
+slow or too busy: give Home Assistant more processor time, then restart the App.
+
 The panel's workspace terminal uses the same file and network boundary. It is
 administrator-only and temporarily excludes Codex runs and other workspace
 mutations. It never becomes a host shell, including in a host-access chat. See
@@ -147,8 +151,8 @@ and limits.
 
 ## Updates and recovery
 
-This release pairs App, Integration and panel `1.13.35`, with Bridge `0.20.1` and
-Codex `0.179.0`, and the Integration requires Home Assistant `2026.9.0` or later.
+This release pairs App, Integration and panel `1.13.37`, with Bridge `0.20.1` and
+Codex `0.180.0`, and the Integration requires Home Assistant `2026.9.0` or later.
 Update the App through Supervisor and the Integration through
 the Marketplace, then restart Home Assistant and reload the panel after an Integration
 change. See [update troubleshooting](../docs/installation.md#update-an-existing-installation).

@@ -20,7 +20,7 @@ import { HOST_MODE, HOST_LABEL, renderHostAccessDialog } from "./host-access.js"
 import { DEFAULT_PREFERENCES, normalisePreferences, readPreferences, savePreferences } from "./panel-preferences.js";
 import { acceptEvent, acceptEvents, createEventStreamState } from "./event-stream.js";
 import { INFO_TABS, getInfoCenterViewModel } from "./info-center.js";
-import { MAX_RETAINED_EVENTS, MAX_STREAMING_MESSAGE_CHARS, parseEvents } from "./protocol.js";
+import { MAX_RETAINED_EVENTS, MAX_STREAMING_MESSAGE_CHARS, parseEvents, snapshotCursor } from "./protocol.js";
 import {
   PDF_PREVIEW_MAX_SCALE,
   PDF_PREVIEW_MIN_SCALE,
@@ -57,7 +57,7 @@ import { buildSchedule } from "./scheduled-tasks.js";
 import { ChatContextMenu, chatMenuCss } from "./chat-context-menu.js";
 import { ChildAgentsView, childAgentsCss } from "./child-agents.js";
 
-const PANEL_VERSION = "1.13.35";
+const PANEL_VERSION = "1.13.37";
 const STREAMING_RENDER_INTERVAL_MS = 200;
 const ASSIST_PROMPT_MESSAGE = "This chat is managed by Home Assistant Assist and cannot be messaged here. Continue in Assist, or start a new chat.";
 const DOWNLOAD_HANDOFF_GRACE_MS = 60_000;
@@ -16776,12 +16776,12 @@ class CodexBridgePanel extends HTMLElement {
       this._scheduleSystemRefresh();
       return;
     }
-    if (envelope.type === "snapshot_required") {
-      const cursor = envelope.cursor;
-      if (Number.isSafeInteger(cursor) && cursor >= 0) {
-        this._systemEventCursor = Math.max(this._systemEventCursor, cursor);
-      }
+    const snapshot = snapshotCursor(envelope, this._systemEventCursor);
+    if (snapshot !== null) {
+      this._systemEventCursor = snapshot;
       this._scheduleSystemRefresh();
+      // Home Assistant ends a subscription after asking for a snapshot.
+      this._retireSystemEventSubscription();
       return;
     }
     if (envelope.type === "stream_status") {
@@ -16920,11 +16920,10 @@ class CodexBridgePanel extends HTMLElement {
       }
       return;
     }
-    if (event?.type === "snapshot_required") {
+    const cursor = snapshotCursor(event, this._eventStream.cursor);
+    if (cursor !== null) {
+      // Home Assistant has ended this subscription, even if we hold the cursor.
       const errorRevision = this._errorRevision;
-      const cursor = Number.isSafeInteger(event.cursor) && event.cursor >= 0
-        ? Math.max(this._eventStream.cursor, event.cursor)
-        : this._eventStream.cursor;
       this._eventStream = { ...this._eventStream, cursor, needsSnapshot: true };
       this._sequence = cursor;
       this._retireEventSubscription({ reconnect: false });

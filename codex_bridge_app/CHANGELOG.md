@@ -2,6 +2,18 @@
 
 All notable App changes are recorded here.
 
+## 1.13.37
+
+- Pairs with Integration and panel 1.13.37. Update both the App and the Integration, then restart Home Assistant and reload the panel.
+- Lets the App start on slow or busy machines. The sandbox self-test repeated one check more than 200 times while it was loading. On a slow machine that could use up its 60-second limit, so the App reported `sandbox_unavailable` and never became ready. The check now runs once and the self-test has up to 180 seconds. What the sandbox must prove has not changed ([#418](https://github.com/Herbertmt978/HA_Codex_Bridge/issues/418)).
+- Names the step that failed in the `Codex sandbox self-test failed` log line, with how long the self-test had run and whether it ran out of time.
+- Resumes live updates after an older App backup is restored. Chat replies and `codex_bridge_task_*` events could stop, with nothing in the log, until the App had written enough new events to pass the position Home Assistant had saved. The Integration now notices, continues from the App's newest event, logs one warning and asks open pages to reload their chats. Tasks that had already finished in the restored backup are not announced again.
+- Reconnects a chat that was left open while Home Assistant restarted. It could stay silent until the page was reloaded.
+- Updates FastAPI to `0.169.0` and the panel's KaTeX to `0.19.3`.
+- Bundles the Sigstore-verified Codex runtime `0.180.0`.
+- Keeps model and reasoning-level choices dynamically discovered from that runtime.
+- Bundles Bridge `0.20.1` without changing its Integration API compatibility.
+
 ## 1.13.36
 
 - Bundles the Sigstore-verified Codex runtime `0.180.0`.

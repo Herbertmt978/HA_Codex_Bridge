@@ -285,6 +285,15 @@ class AppServerProtocolValidator:
         self._stable_definitions = stable_definitions
         self._v2_definitions = v2_definitions
         try:
+            # Every validator below shares these definitions, and each method
+            # entry is part of them, so one check covers them all. Repeating it
+            # for each method took most of the App's start-up check on slow hosts.
+            Draft7Validator.check_schema(
+                {
+                    "$schema": "http://json-schema.org/draft-07/schema#",
+                    "definitions": stable_definitions,
+                }
+            )
             self._client_requests = _method_validator_map(stable, "ClientRequest")
             self._client_notifications = _method_validator_map(
                 stable,
@@ -615,7 +624,6 @@ def _definition_validator(schema: dict[str, Any], definition: str) -> Draft7Vali
         "$ref": f"#/definitions/{definition}",
         "definitions": definitions,
     }
-    Draft7Validator.check_schema(validator_schema)
     return Draft7Validator(validator_schema)
 
 
@@ -647,7 +655,6 @@ def _method_validator_map(
             **entry,
             "definitions": definitions,
         }
-        Draft7Validator.check_schema(validator_schema)
         validators[method] = Draft7Validator(validator_schema)
     if not validators:
         raise ProtocolContractError("runtime method schema is empty")
