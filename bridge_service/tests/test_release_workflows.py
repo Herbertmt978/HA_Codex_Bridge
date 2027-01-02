@@ -807,8 +807,11 @@ def test_dependabot_and_codeowners_cover_ci_policy() -> None:
             "update-types": ["minor", "patch"],
         }
     }, "root pip patch/minor updates should be grouped for manual review"
-    assert not root_pip.get("ignore"), (
-        "the root test fixture owns its dependency pins and must remain updatable"
+    assert root_pip.get("ignore") == [
+        {"dependency-name": "gazetteer-matcher", "versions": [">=1.1.1"]},
+    ], (
+        "the root test fixture must remain updatable; only gazetteer-matcher waits "
+        "for the version that Home Assistant requires"
     )
 
     assert not any(

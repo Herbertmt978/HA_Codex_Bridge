@@ -42,6 +42,12 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # Home Assistant's conversation component requires gazetteer-matcher==1.1.0.
+      # Raise this bound when the pinned Home Assistant test fixture moves on.
+      - dependency-name: "gazetteer-matcher"
+        versions:
+          - ">=1.1.1"
 
   - package-ecosystem: pip
     directory: "/bridge_service"
