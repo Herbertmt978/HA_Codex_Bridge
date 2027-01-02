@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pytest
 
+from codex_bridge_service import mcp_manager as app_mcp_manager
+from codex_bridge_service.routes.mcp import _problem as app_mcp_problem
 from custom_components.codex_bridge.protocol import (
     ApiIncompatibleError,
     ApiRange,
@@ -418,3 +420,29 @@ def test_problem_record_preserves_community_binding_conflict_without_details() -
     assert problem.code == "community_mcp_connection_changed"
     assert problem.retryable is False
     assert "private-provider-detail" not in repr(problem)
+
+
+def test_problem_record_preserves_credential_binding_conflict_without_details() -> None:
+    problem = ProblemRecord.from_payload(409, {"detail": {
+        "code": "mcp_credential_binding_conflict", "retryable": False,
+        "message": "private-provider-detail",
+    }})
+    assert problem.code == "mcp_credential_binding_conflict"
+    assert problem.retryable is False
+    assert "private-provider-detail" not in repr(problem)
+
+
+_APP_MCP_ERRORS = sorted(
+    (value for value in vars(app_mcp_manager).values()
+     if isinstance(value, type) and issubclass(value, app_mcp_manager.McpManagerError)),
+    key=lambda error: error.__name__,
+)
+
+
+@pytest.mark.parametrize("error", _APP_MCP_ERRORS, ids=lambda error: error.__name__)
+def test_every_app_mcp_refusal_keeps_its_code_through_the_parser(error) -> None:
+    """The Integration branches on these codes, so none may fall back to a status default."""
+    sent = app_mcp_problem(error())
+    problem = ProblemRecord.from_payload(sent.status_code, {"detail": sent.detail})
+    assert problem.code == error.code
+    assert problem.retryable is error.retryable
