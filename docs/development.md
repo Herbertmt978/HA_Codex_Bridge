@@ -71,7 +71,7 @@ HAOS: Supervisor reports them as unsupported software. Check
 `ha resolution info` before and after DEV installation and remove only
 task-owned disposable containers if an earlier test left any behind.
 
-This release pairs App `1.13.37`, Integration and panel `1.13.37`, with Bridge `0.20.1` and
+This release pairs App `1.13.38`, Integration and panel `1.13.38`, with Bridge `0.20.1` and
 Codex `0.180.0`. Keep their version authorities and release projections
 consistent. Do not change runtime dependencies without regenerating the
 hash-locked deployed requirements and testing the resulting App image.

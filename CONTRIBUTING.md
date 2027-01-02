@@ -26,7 +26,7 @@ works only in an explicitly granted workspace.
    authentication, workspace, model, security, update, recovery, or uninstall
    behavior changes.
 
-The current paired release is App, Integration and panel `1.13.37` (`amd64`),
+The current paired release is App, Integration and panel `1.13.38` (`amd64`),
 Bridge `0.20.1` and Codex `0.180.0`. Update both the Supervisor App and the
 Integration, then restart Home Assistant and refresh the panel. App-only
 fixes may use a different App version when they do not change the negotiated

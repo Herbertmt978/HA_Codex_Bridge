@@ -254,7 +254,7 @@ from ordinary projects. Assist-only projects keep their project actions inside
 this group, including restore and delete actions when archived. Their workspace
 and history are retained; continue their messages through Home Assistant Assist.
 
-This release pairs App **1.13.37**, Integration and panel **1.13.37**, with Bridge **0.20.1**
+This release pairs App **1.13.38**, Integration and panel **1.13.38**, with Bridge **0.20.1**
 and Codex **0.180.0**, and requires Home Assistant **2026.9.0** or later. Long chat replies and fenced code retain their complete
 source within the Bridge's existing limits. Assistant Markdown, transcript search, explicit Queue/Steer, native Plan
 and scoped Git review are described in [the conversation controls guide](docs/selected-enhancements.md). Core ARM64 build support is implemented and awaits testing on real ARM64
