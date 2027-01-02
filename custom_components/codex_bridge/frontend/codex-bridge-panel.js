@@ -1029,6 +1029,7 @@ var compactComposerStyles = `
   .compact-surface .compact-surface-link { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; border:0; background:transparent; padding:8px 10px; text-align:left; }
   .compact-surface .compact-surface-link[hidden] { display:none; }
   .compact-surface .compact-surface-link:hover { background:var(--surface-muted); }
+  .compact-surface .compact-surface-link svg { flex:0 0 var(--icon-size); width:var(--icon-size); height:var(--icon-size); fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; }
   .compact-surface .row-actions, .compact-surface #collaboration-controls, .compact-surface #compact-toolbar { display:flex; flex-wrap:wrap; gap:8px; }
   .compact-surface #collaboration-controls > .composer-utility, .compact-surface #compact-toolbar > .composer-utility { flex:1 1 100%; justify-content:space-between; min-width:0; padding:6px 0; border:0; }
   .compact-surface input { max-width:100%; min-width:0; }
@@ -1091,6 +1092,7 @@ var CompactComposer = class {
     this.model.classList.add("compact-model-button");
     this.bar.append(this.options, this.context, this.model);
     for (const id of ["context-usage-button", "dictation-button", "stop-run-button", "send-button"]) this.bar.append(this.root.getElementById(id));
+    for (const id of ["upload-file-button", "upload-folder-button", "schedule-message-button", "add-plugins-button"]) this.root.getElementById(id).classList.add("composer-limits-button", "compact-surface-link");
     this.surface("options", "Turn options", ["collaboration-controls", "elapsed-limit-note", "draft-recovery-controls"]);
     this.surface("models", "Model, thinking and allowance", ["compact-toolbar"]);
     this.surface("files", "Files and workspace context", ["upload-file-button", "upload-folder-button", "attachment-meta", "attachment-chip-list", "workspace-context"]);
@@ -1099,7 +1101,7 @@ var CompactComposer = class {
     this.surface("goal", "Goal — manual continuation", ["goal-controls"]);
     this.surface("search", "Find in chat", ["conversation-search"]);
     const add = this.surface("add", "Add to chat", []);
-    for (const [label, page] of [["Files and workspace context", "files"], ["Previous chat context", "previous"], ["Repository review", "review"]]) add.append(this.button(label, page));
+    for (const [label, page, icon] of [["Files and workspace context", "files", "file"], ["Previous chat context", "previous", "chat"], ["Repository review", "review", "pullRequest"]]) add.append(this.button(label, page, icon));
     for (const id of ["schedule-message-button", "add-plugins-button"]) add.append(this.root.getElementById(id));
     this.root.getElementById("add-menu").hidden = true;
     this.root.addEventListener("change", () => queueMicrotask(() => this.sync()));
@@ -1155,7 +1157,7 @@ var CompactComposer = class {
     button4.setAttribute("aria-haspopup", "dialog");
     button4.setAttribute("aria-expanded", "false");
     button4.setAttribute("aria-controls", `compact-surface-${page}`);
-    if (icon) this.panel._setTrustedButtonContent(button4, this.icons[icon]);
+    if (icon) this.panel._setTrustedButtonContent(button4, this.icons[icon], compact ? "" : label);
     else button4.textContent = label;
     button4.addEventListener("click", () => this.open(page, button4));
     return button4;
@@ -49427,9 +49429,13 @@ var PDF_PREVIEW_MAX_DECODED_IMAGE_PIXELS = 12e6;
 var PDF_PREVIEW_MAX_DECODED_CANVAS_BYTES = PDF_PREVIEW_MAX_DECODED_IMAGE_PIXELS * 4;
 var PDF_PREVIEW_MIN_SCALE = 0.35;
 var PDF_PREVIEW_MAX_SCALE = 3;
-var pdfWorkerUrl = new URL("./codex-bridge-pdf-worker.js", import.meta.url);
-pdfWorkerUrl.searchParams.set("v", Yn2);
-GlobalWorkerOptions.workerSrc = pdfWorkerUrl.href;
+function pdfWorkerSource(moduleUrl) {
+  const module = new URL(moduleUrl);
+  const worker = new URL("./codex-bridge-pdf-worker.js", module);
+  worker.searchParams.set("v", module.searchParams.get("v") || Yn2);
+  return worker.href;
+}
+GlobalWorkerOptions.workerSrc = pdfWorkerSource(import.meta.url);
 function boundedScale(value) {
   return Math.min(PDF_PREVIEW_MAX_SCALE, Math.max(PDF_PREVIEW_MIN_SCALE, value));
 }

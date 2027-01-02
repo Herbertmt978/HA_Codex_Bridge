@@ -3539,6 +3539,25 @@ test("fills the available viewport below the Home Assistant header at desktop an
     Math.round(element.shadowRoot.querySelector(".shell").getBoundingClientRect().bottom))).toBe(620);
 });
 
+// A row that loses its styling still counts as visible, so compare what is drawn.
+async function expectMatchingSurfaceRows(surface, count) {
+  const rows = await surface.locator(".compact-surface-body > button:visible").evaluateAll((buttons) => buttons.map((button) => {
+    const box = button.getBoundingClientRect();
+    const icon = button.querySelector("svg");
+    const iconBox = icon.getBoundingClientRect();
+    return {
+      width: Math.round(box.width),
+      height: Math.round(box.height),
+      icon: `${Math.round(iconBox.width)}x${Math.round(iconBox.height)} ${getComputedStyle(icon).fill}`,
+      labelLeft: Math.round(button.querySelector("span").getBoundingClientRect().left - box.left),
+    };
+  }));
+  expect(rows).toHaveLength(count);
+  expect(rows[0].height).toBeGreaterThanOrEqual(44);
+  expect(rows[0].icon).toBe("18x18 none");
+  for (const row of rows) expect(row).toEqual(rows[0]);
+}
+
 test("offers only supported Add actions and keeps uploads and navigation usable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 700 });
   await page.goto(`${origin}/frontend/e2e/panel-harness.html`);
@@ -3556,6 +3575,7 @@ test("offers only supported Add actions and keeps uploads and navigation usable"
   await menu.getByRole("button", { name: "Files and workspace context", exact: true }).click();
   await expect(files.locator("#upload-file-button")).toBeVisible();
   await expect(files.locator("#upload-folder-button")).toBeVisible();
+  await expectMatchingSurfaceRows(files, 2);
   expect((await new AxeBuilder({ page }).include("codex-bridge-panel").analyze()).violations).toEqual([]);
   const chooserPromise = page.waitForEvent("filechooser");
   await files.locator("#upload-file-button").press("Enter");
@@ -3582,6 +3602,7 @@ test("offers only supported Add actions and keeps uploads and navigation usable"
   await toggle.click();
   await expect(menu.locator("#schedule-message-button")).toBeVisible();
   await expect(menu.locator("#add-plugins-button")).toBeVisible();
+  await expectMatchingSurfaceRows(menu, 4);
   await page.setViewportSize({ width: 390, height: 320 });
   await expect.poll(() => panel.evaluate((element) => Math.round(element.shadowRoot.querySelector(".shell").getBoundingClientRect().bottom))).toBe(320);
   const menuBounds = await menu.evaluate((element) => {

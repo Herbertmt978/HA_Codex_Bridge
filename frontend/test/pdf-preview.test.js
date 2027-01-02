@@ -16,6 +16,7 @@ import {
   PDF_PREVIEW_MAX_DECODED_CANVAS_BYTES,
   PDF_PREVIEW_MAX_DECODED_IMAGE_PIXELS,
   loadPdfDocument,
+  pdfWorkerSource,
   renderPdfPage,
 } from "../src/pdf-preview.js";
 
@@ -44,6 +45,17 @@ describe("bounded PDF preview runtime", () => {
   it("uses the bundled PDF.js version to invalidate a cached worker", () => {
     expect(globalWorkerOptionsMock.workerSrc).toContain(
       "codex-bridge-pdf-worker.js?v=6.2.108"
+    );
+  });
+
+  it("gives the worker the panel's own version when Home Assistant supplies one", () => {
+    expect(pdfWorkerSource(
+      "https://ha.example/codex_bridge/static/codex-bridge-panel.js?v=1.13.37-0123456789ab"
+    )).toBe(
+      "https://ha.example/codex_bridge/static/codex-bridge-pdf-worker.js?v=1.13.37-0123456789ab"
+    );
+    expect(pdfWorkerSource("https://ha.example/static/codex-bridge-panel.js?v=")).toBe(
+      "https://ha.example/static/codex-bridge-pdf-worker.js?v=6.2.108"
     );
   });
 
