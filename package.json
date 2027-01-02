@@ -35,8 +35,5 @@
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
     "katex": "0.19.3"
-  },
-  "overrides": {
-    "minimatch": "11.0.10"
   }
 }
