@@ -1149,6 +1149,7 @@ async def test_legacy_panel_receives_cursor_advancing_snapshot_after_overflow() 
                 "payload": {
                     "code": "snapshot_required",
                     "scope": "thread",
+                    "reason": "subscriber_overflow",
                     "thread_id": "thr_1",
                 },
                 "timestamp": "",

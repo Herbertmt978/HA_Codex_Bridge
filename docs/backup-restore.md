@@ -75,6 +75,13 @@ from being submitted twice, but it does not make an unreviewed workspace safe.
    select **Sign in with ChatGPT** again rather than copying credentials.
 6. Inspect the restored workspace before asking Codex to change it.
 
+An older backup also takes the App's event history back. When Home Assistant
+reconnects, the Integration notices this, refreshes open chats and continues
+live updates from the restored history; it does not need pairing again. Task
+events written before that reconnection are not sent to the Home Assistant event
+bus, so automations do not run again for old results. The `get_task` action still
+reports tasks that are in the restored data.
+
 Before removing the Integration or App, back up its workspace and private data.
 Do not assume uninstalling the App will retain its files. For switching from an
 existing private Bridge, see [external-Bridge migration](migration-from-windows.md).
