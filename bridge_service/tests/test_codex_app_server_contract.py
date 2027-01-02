@@ -7,6 +7,7 @@ import sys
 
 import pytest
 
+from codex_bridge_service import codex_app_server_contract
 from codex_bridge_service.codex_app_server_contract import (
     AppServerProtocolValidator,
     ProtocolContractError,
@@ -253,3 +254,58 @@ def test_runtime_validator_rejects_invalid_locked_payloads_and_results() -> None
         )
     with pytest.raises(ProtocolContractError):
         validator.validate_client_response("initialize", result={})
+
+
+def test_runtime_validator_checks_the_shared_schema_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    checked: list[object] = []
+    monkeypatch.setattr(
+        codex_app_server_contract.Draft7Validator,
+        "check_schema",
+        lambda schema, *_args, **_kwargs: checked.append(schema),
+    )
+
+    validator = AppServerProtocolValidator(load_bundled_protocol_contract())
+
+    assert len(checked) == 1
+    assert checked[0]["definitions"] is validator._stable_definitions
+
+
+@pytest.mark.parametrize(
+    "location",
+    [
+        "ClientRequest",
+        "ClientNotification",
+        "ServerRequest",
+        "ServerNotification",
+        "JSONRPCError",
+        "nested-definition",
+    ],
+)
+def test_runtime_validator_rejects_an_invalid_schema_wherever_it_is(
+    monkeypatch: pytest.MonkeyPatch, location: str
+) -> None:
+    load_schema = codex_app_server_contract._load_bundled_schema
+
+    def load_damaged_schema(filename: str, expected_digest: str) -> dict[str, object]:
+        schema = load_schema(filename, expected_digest)
+        if filename != codex_app_server_contract._STABLE_SCHEMA_FILE:
+            return schema
+        definitions = schema["definitions"]
+        if location == "nested-definition":
+            unused = {**definitions["JSONRPCError"], "type": "not-a-type"}
+            definitions["AddedByThisTest"] = {"properties": {"inner": unused}}
+        elif location == "JSONRPCError":
+            definitions[location]["type"] = "not-a-type"
+        else:
+            # The last entry, so that an early exit could not hide the damage.
+            definitions[location]["oneOf"][-1]["type"] = "not-a-type"
+        return schema
+
+    monkeypatch.setattr(
+        codex_app_server_contract, "_load_bundled_schema", load_damaged_schema
+    )
+
+    with pytest.raises(ProtocolContractError, match="runtime protocol schema is invalid"):
+        AppServerProtocolValidator(load_bundled_protocol_contract())

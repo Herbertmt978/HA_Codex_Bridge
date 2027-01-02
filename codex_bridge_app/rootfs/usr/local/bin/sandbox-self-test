@@ -16,6 +16,7 @@ import shutil
 import stat
 import subprocess
 import sys
+import time
 from typing import Any
 
 from codex_bridge_service.sandbox_attestation import (
@@ -38,6 +39,24 @@ BUILT_IN_PERMISSION_PROFILES = frozenset(
 )
 MAX_WORKER_OUTPUT = 32 * 1024
 MAX_AUTH_BYTES = 4 * 1024 * 1024
+# These limits only stop a check that hangs. A slow or busy host can need many
+# times longer than a fast one, and running out of time blocks the whole App.
+WORKER_LIMIT_SECONDS = 180
+CODEX_START_LIMIT_SECONDS = 60
+PROFILE_LIMIT_SECONDS = 45
+PROBE_LIMIT_SECONDS = 60
+# The worker names each step on stderr as it starts, in this order. Root accepts
+# only these names and logs only these descriptions, never the worker's output.
+WORKER_STEPS = (
+    ("load", "loading the Bridge client"),
+    ("codex", "starting Codex"),
+    ("catalogue", "reading the permission profiles"),
+    ("observe", "checking the Observe profile"),
+    ("bridge", "checking the Bridge profile"),
+    ("probe", "running the sandbox probe"),
+)
+WORKER_TIMED_OUT = "timed-out"
+WORKER_PROGRESS = "".join(f"{name}\n" for name, _ in WORKER_STEPS).encode("ascii")
 PROBE_CHECKS = frozenset(
     {
         "apparmor_tool_profile",
@@ -96,6 +115,27 @@ STALE_SIBLING_PATTERN = re.compile(
 
 class SelfTestError(RuntimeError):
     pass
+
+
+class Progress:
+    """What a failure line says: fixed wording, never captured output."""
+
+    step = "checking the App installation"
+    timed_out = False
+
+
+def _begin_worker_step(name: str) -> float:
+    print(name, file=sys.stderr, flush=True)
+    return time.monotonic()
+
+
+def _record_worker_progress(payload: bytes | None) -> None:
+    lines = (payload or b"").splitlines()
+    for (name, description), line in zip(WORKER_STEPS, lines):
+        if line != name.encode("ascii"):
+            break
+        Progress.step = description
+    Progress.timed_out = lines[-1:] == [WORKER_TIMED_OUT.encode("ascii")]
 
 
 def _strict_json(payload: bytes, *, maximum: int) -> object:
@@ -576,7 +616,7 @@ def _assert_permission_profile_catalog(
     profiles = client.request(
         "permissionProfile/list",
         {"cwd": str(workspace)},
-        timeout_seconds=10,
+        timeout_seconds=PROFILE_LIMIT_SECONDS,
     )
     data = profiles.get("data") if isinstance(profiles, dict) else None
     if not isinstance(data, list):
@@ -653,7 +693,7 @@ def _assert_profile_thread(
             "approvalsReviewer": "user",
             "config": {"default_permissions": permission_profile},
         },
-        timeout_seconds=15,
+        timeout_seconds=PROFILE_LIMIT_SECONDS,
     )
     if not isinstance(response, dict):
         raise SelfTestError
@@ -717,6 +757,7 @@ def _worker(arguments: argparse.Namespace) -> int:
     workspace = Path(arguments.workspace)
     os.chdir(workspace)
 
+    _begin_worker_step("load")
     from codex_bridge_service.codex_app_server import CodexAppServerClient
 
     client = CodexAppServerClient(
@@ -725,8 +766,8 @@ def _worker(arguments: argparse.Namespace) -> int:
         client_name="ha_codex_bridge_sandbox_test",
         client_title="HA Codex Bridge sandbox test",
         client_version="0.6.1",
-        initialize_timeout_seconds=30,
-        request_timeout_seconds=30,
+        initialize_timeout_seconds=CODEX_START_LIMIT_SECONDS,
+        request_timeout_seconds=PROFILE_LIMIT_SECONDS,
         max_message_bytes=128 * 1024,
         max_pending_requests=4,
         callback_workers=1,
@@ -735,13 +776,16 @@ def _worker(arguments: argparse.Namespace) -> int:
         enable_mcp=False,
         protocol_contract=None,
     )
+    started, limit = _begin_worker_step("codex"), CODEX_START_LIMIT_SECONDS
     try:
         client.start()
+        started, limit = _begin_worker_step("catalogue"), PROFILE_LIMIT_SECONDS
         _assert_permission_profile_catalog(client, workspace=workspace)
-        for permission_profile in (
-            OBSERVE_PERMISSION_PROFILE,
-            BRIDGE_PERMISSION_PROFILE,
+        for step, permission_profile in (
+            ("observe", OBSERVE_PERMISSION_PROFILE),
+            ("bridge", BRIDGE_PERMISSION_PROFILE),
         ):
+            started = _begin_worker_step(step)
             _assert_profile_thread(
                 client,
                 workspace=workspace,
@@ -765,15 +809,16 @@ def _worker(arguments: argparse.Namespace) -> int:
             "--expected-profile",
             arguments.expected_profile,
         ]
+        started, limit = _begin_worker_step("probe"), PROBE_LIMIT_SECONDS
         response = client.request(
             "command/exec",
             {
                 "command": command,
                 "cwd": arguments.workspace,
-                "timeoutMs": 30000,
+                "timeoutMs": PROBE_LIMIT_SECONDS * 1000,
                 "outputBytesCap": MAX_WORKER_OUTPUT,
             },
-            timeout_seconds=45,
+            timeout_seconds=PROBE_LIMIT_SECONDS + 15,
         )
         if (
             not isinstance(response, dict)
@@ -786,6 +831,11 @@ def _worker(arguments: argparse.Namespace) -> int:
         probe = _probe_payload(
             _strict_json(response["stdout"].encode("utf-8"), maximum=MAX_WORKER_OUTPUT)
         )
+    except Exception:
+        # Codex reports a stopped probe as an ordinary failed command, so the
+        # clock is the one sign of a timeout that every step shares.
+        Progress.timed_out = time.monotonic() - started >= limit
+        raise
     finally:
         client.close()
     sys.stdout.write(json.dumps(probe, sort_keys=True, separators=(",", ":")) + "\n")
@@ -835,6 +885,7 @@ def _run_worker(
         "--expected-profile",
         expected_profile,
     ]
+    Progress.step = "starting the test process"
     try:
         result = subprocess.run(
             command,
@@ -843,18 +894,24 @@ def _run_worker(
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            timeout=60,
+            timeout=WORKER_LIMIT_SECONDS,
             check=False,
         )
-    except (OSError, subprocess.TimeoutExpired) as exc:
+    except subprocess.TimeoutExpired as exc:
+        _record_worker_progress(exc.stderr)
+        Progress.timed_out = True
+        raise SelfTestError from exc
+    except OSError as exc:
         raise SelfTestError from exc
     if (
         result.returncode != 0
-        or result.stderr
+        or result.stderr != WORKER_PROGRESS
         or not result.stdout
         or len(result.stdout) > MAX_WORKER_OUTPUT
     ):
+        _record_worker_progress(result.stderr)
         raise SelfTestError
+    Progress.step = "reading the probe result"
     return _probe_payload(_strict_json(result.stdout, maximum=MAX_WORKER_OUTPUT))
 
 
@@ -895,6 +952,7 @@ def _root() -> int:
         raise SelfTestError
     expected_profile = parent_profile + bwrap_suffix
 
+    Progress.step = "preparing the probe files"
     _cleanup_stale_probe_entries(uid=uid, gid=gid)
     nonce = secrets.token_hex(16)
     workspace = WORKSPACE_ROOT / f".sandbox-self-test-{nonce}"
@@ -968,8 +1026,12 @@ def _root() -> int:
             except (OSError, SelfTestError):
                 cleanup_error = True
         if cleanup_error:
+            # Keep the step of an earlier failure that is already on its way up.
+            if sys.exc_info()[0] is None:
+                Progress.step = "removing the probe files"
             raise SelfTestError
 
+    Progress.step = "saving the result"
     attestation = {
         "schema_version": 1,
         "contract_sha256": hashlib.sha256(contract_bytes).hexdigest(),
@@ -997,6 +1059,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     arguments = _parser().parse_args(argv)
+    started = time.monotonic()
     try:
         if arguments.worker:
             required = (
@@ -1030,8 +1093,21 @@ def main(argv: list[str] | None = None) -> int:
             _remove_attestation()
         except Exception:
             pass
-        if not arguments.worker:
-            print("Codex sandbox self-test failed.", file=sys.stderr)
+        if arguments.worker:
+            if Progress.timed_out:
+                print(WORKER_TIMED_OUT, file=sys.stderr, flush=True)
+            return 1
+        reason = (
+            "the time limit was reached"
+            if Progress.timed_out
+            else "the step did not succeed"
+        )
+        print(
+            "Codex sandbox self-test failed after "
+            f"{time.monotonic() - started:.0f} seconds while {Progress.step}: "
+            f"{reason}.",
+            file=sys.stderr,
+        )
         return 1
 
 
